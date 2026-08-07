@@ -7,6 +7,7 @@
 #include <iostream>
 #include <string>
 #include <cstring>
+#include <ctime>
 
 
 char* product = (char*)slb_info_product_name();
@@ -31,6 +32,8 @@ int main(int argc, char** argv)
 	std::cout<<"BIOS: "<<bios<<std::endl;
 	std::cout<<"EC: "<<ec<<std::endl;
 	int i ;
+	
+	std::srand(std::time({}));
 
 	if(argc < 2){
 		show_help();

@@ -4,6 +4,8 @@
 #include <archive.h>
 #include <archive_entry.h>
 
+#include <cstring>
+
 static int _write_extract(struct archive* in, struct archive* out)
 {
 	int hdr;
@@ -32,22 +34,36 @@ int extract(const char* path)
 	struct archive* out = archive_write_disk_new();
 	struct archive_entry* entry;
 	int hdr;
+	char outdir[30];
 	
 	archive_write_disk_set_options(out, ARCHIVE_EXTRACT_TIME);
 	
+	archive_read_support_filter_gzip(in);
 	archive_read_support_format_tar(in);
 	
 	if(!path){
 		DEBUG_PRINT("path not provided..");
 		return EXTRACT_STATUS_ERR;
 	}
+	
+	hdr = archive_read_open_filename(in, path, 10240);
+	
+	if(hdr != ARCHIVE_OK){
+		DEBUG_PRINT("err @ read..");
+		DEBUG_PRINT(archive_error_string(in));
+		return EXTRACT_STATUS_ERR;
+	}
 	while(1){
-		hdr = archive_read_next_header(in, &entry);
+		hdr = archive_read_next_header(in, &entry);	
 		
+		std::sprintf(outdir, "%s/%s", "/tmp/", archive_entry_pathname(entry));	
+		archive_entry_set_pathname(entry, outdir);
+
 		if(hdr == ARCHIVE_EOF)
 			break;
 		if(hdr != ARCHIVE_OK){
 			DEBUG_PRINT("err @ read..");
+			DEBUG_PRINT(archive_error_string(in));
 			return EXTRACT_STATUS_ERR;
 		}
 		
@@ -58,6 +74,7 @@ int extract(const char* path)
 			
 			if(hdr !=  ARCHIVE_OK){
 				DEBUG_PRINT("err @ extract..");
+				DEBUG_PRINT(archive_error_string(in));
 				return EXTRACT_STATUS_ERR;
 			}
 			
@@ -65,6 +82,7 @@ int extract(const char* path)
 			
 			if(hdr != ARCHIVE_OK){
 				DEBUG_PRINT("err @ extract write..");
+					DEBUG_PRINT(archive_error_string(in));
 				return EXTRACT_STATUS_ERR;
 			}
 		}
