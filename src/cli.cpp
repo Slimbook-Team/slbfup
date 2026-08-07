@@ -56,6 +56,7 @@ int main(int argc, char** argv)
 		DEBUG_PRINT("datafile NULL!");
 			
 	download_bios();
+	create_entry();
 			
 	return 0;
 }

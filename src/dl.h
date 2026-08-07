@@ -3,4 +3,6 @@
 
 void download_bios(void);
 
+extern char* slug;
+
 #endif

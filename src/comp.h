@@ -6,6 +6,6 @@ typedef enum EXTRACT_STATUS{
 	EXTRACT_STATUS_OK,
 }EXTRACT_STATUS;
 
-int extract(const char* path);
+int extract(char* path, char* slug);
 
 #endif

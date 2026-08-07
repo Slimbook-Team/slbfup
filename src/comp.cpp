@@ -28,13 +28,13 @@ static int _write_extract(struct archive* in, struct archive* out)
 	}
 }
 
-int extract(const char* path)
+int extract(char* path, char* slug)
 {
 	struct archive* in = archive_read_new();
 	struct archive* out = archive_write_disk_new();
 	struct archive_entry* entry;
 	int hdr;
-	char outdir[30];
+	char* outdir = (char*)std::calloc(1, 30);
 	
 	archive_write_disk_set_options(out, ARCHIVE_EXTRACT_TIME);
 	
@@ -56,7 +56,7 @@ int extract(const char* path)
 	while(1){
 		hdr = archive_read_next_header(in, &entry);	
 		
-		std::sprintf(outdir, "%s/%s", "/tmp/", archive_entry_pathname(entry));	
+		std::sprintf(outdir, "%s/%s/%s", "/tmp/", slug, archive_entry_pathname(entry));	
 		archive_entry_set_pathname(entry, outdir);
 
 		if(hdr == ARCHIVE_EOF)
@@ -92,6 +92,7 @@ int extract(const char* path)
 	archive_read_free(in);
 	archive_write_close(out);
 	archive_write_free(out);
+	std::free(path);
 	
 	return ARCHIVE_OK;
 }

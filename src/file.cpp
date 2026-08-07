@@ -2,6 +2,7 @@
 #include "cli.h"
 #include "cmd.h"
 #include "debug.h"
+#include "dl.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -18,14 +19,21 @@ enum _ENTRY_PATH
 void copy_data(enum _ENTRY_PATH type, const char* dir)
 {
 	DEBUG_PRINT("COPY DATA");
-	DEBUG_PRINT(efipath);
-	char* fullpath = efipath;
+	char* fullpath = (char*)calloc(1, 4 + std::strlen(slug) + std::strlen(product));
+	
+	std::strcat(fullpath, "/tmp/");
+	std::strcat(fullpath, slug);
+	std::strcat(fullpath, "/");
 	std::strcat(fullpath, product);
 	DEBUG_PRINT(fullpath);
-	std::filesystem::path entry_dir = std::filesystem::path((type == ENTRY_PATH_BOOT ?  "/boot/efi" : "/efi") + std::string(dir));
+	
+	std::filesystem::path entry_dir = std::filesystem::path((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("/EFI/") + std::string(dir));
 	std::filesystem::path src = std::filesystem::path(fullpath);
 	
 	std::filesystem::copy(src, entry_dir);
+	
+	std::free(fullpath);
+	std::free(slug);
 }
 
 int create_entry()
@@ -33,10 +41,11 @@ int create_entry()
 	std::filesystem::path boot = std::filesystem::path("/boot/efi");
 	std::filesystem::path efi = std::filesystem::path("/EFI");
 	std::filesystem::path upd;
-	char entry_name[30] = {};
-	char* path = NULL;
+	char* entry_name = (char*)calloc(1, 30);
+	char* path = (char*)calloc(1, 40);
 	enum _ENTRY_PATH type;
-	std::vector<std::string> v = {"-c", "-L", "BOOT", "-l"};
+	std::vector<std::string> v = {"-c", "-L", "BAU", "-l"};
+	int ret;
 	
 	std::strcat(entry_name, product);
 	std::strcat(entry_name, bios);
@@ -64,8 +73,20 @@ int create_entry()
 	std::strcat(path, "\\EFI\\");
 	std::strcat(path, entry_name);
 	std::strcat(path, "\\boot\\bootX64.efi");
+		
+	DEBUG_PRINT("PREVEC");
+	
+	DEBUG_PRINT(path);
 	
 	v.push_back(path);
 	
-	return run_cmd("/usr/bin/efibootmgr", v);
+	DEBUG_PRINT("PRECMD");
+	
+	ret = run_cmd("/usr/bin/efibootmgr", v);
+	
+	DEBUG_PRINT(ret);
+	
+	std::free(entry_name);
+	
+	return ret;
 }

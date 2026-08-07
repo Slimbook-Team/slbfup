@@ -7,17 +7,18 @@
 
 #include <curl/curl.h>
 
+char* slug = (char*)std::calloc(1, 6);
+
 void download_bios(){
 	CURL* curl = curl_easy_init();
 	char* url = datafile;
 	FILE* f;
-	char tmp[30] = "/tmp/";
-	char slug[6];
+	char* tmp = (char*)std::calloc(1, 30);
 	int num;
 	int stat;
 	
 	num = std::rand() % 10000;
-	
+	std::strcat(tmp, "/tmp/");
 	std::snprintf(slug, 6, "%d", num);
 	
 	std::strncat(tmp, slug, 6);
@@ -38,7 +39,7 @@ void download_bios(){
 		fclose(f);
 	}
 	
-	stat = extract(tmp);
+	stat = extract(tmp, slug);
 	
 	if(stat)
 		DEBUG_PRINT("ERROR in extract");

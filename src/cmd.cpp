@@ -1,4 +1,5 @@
 #include "cmd.h"
+#include "debug.h"
 
 #include "unistd.h"
 
@@ -14,23 +15,33 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	pid_t pid = fork();
 	int stat;
 	
+	DEBUG_PRINT(pid);
+	
 	if(pid == 0)
 	{
-		char* argv[5];
-		int n;
+		char* argv[7];
+		int i = 1;
 		
 		*argv = (char*)cmd.c_str();
 		
-		while(n = 1, n < (int)args.size())
-			argv[n] = (char*)args[n++-1].c_str();
+		for(; i <= args.size();i++){
+			argv[i] = (char*)args[i-1].c_str();
+			DEBUG_PRINT(argv[i]);
+		}
+
 			
-		argv[n] = NULL;
+		DEBUG_PRINT("POST ARGS");
+			
+		argv[i+1] = NULL;
 		
 		setuid(0);
 		stat = execvp(argv[0], argv);
 		
+		DEBUG_PRINT("POST EXEC");
+		
 		if(stat < 0)
 			exit(stat);
+			
 			
 		return 0;
 	}
