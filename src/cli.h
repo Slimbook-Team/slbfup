@@ -4,7 +4,7 @@
 extern char* product;
 extern char* bios;
 extern char* ec;
-extern char* efipath;
+extern char* datafile;
 
 #endif
 
