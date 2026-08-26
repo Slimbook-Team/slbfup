@@ -11,6 +11,7 @@ char* slug = (char*)std::calloc(1, 6);
 
 void download_bios(){
 	CURL* curl = curl_easy_init();
+	CURLcode res;
 	char* url = datafile;
 	FILE* f;
 	char* tmp = (char*)std::calloc(1, 30);
@@ -24,8 +25,8 @@ void download_bios(){
 	std::strncat(tmp, slug, 6);
 
 	std::strcat(url, product);
-	std::strcat(url, ".tar.gz");
-	std::strcat(tmp, ".tar.gz");
+	std::strcat(url, ".tar");
+	std::strcat(tmp, ".tar");
 	
 	DEBUG_PRINT(url);
 	DEBUG_PRINT(tmp);
@@ -35,8 +36,11 @@ void download_bios(){
 		f = fopen(tmp, "wb");
 		curl_easy_setopt(curl, CURLOPT_URL, url);
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, f);
-		curl_easy_perform(curl);
+		res = curl_easy_perform(curl);
+		DEBUG_PRINT("RES");
+		DEBUG_PRINT(res);
 		fclose(f);
+		curl_easy_cleanup(curl);
 	}
 	
 	stat = extract(tmp, slug);

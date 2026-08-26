@@ -3,6 +3,7 @@
 
 #include "unistd.h"
 
+#include <errno.h>
 #include <sys/wait.h>
 
 #include <iostream>
@@ -19,22 +20,26 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	
 	if(pid == 0)
 	{
+		int fd = open("/var/log/slb", O_RDWR | O_CREAT, S_IRUSR | SIWUSR);
 		char* argv[7];
 		int i = 1;
 		
 		*argv = (char*)cmd.c_str();
 		
-		for(; i <= args.size();i++){
+		for(; i <= args.size();i++)
 			argv[i] = (char*)args[i-1].c_str();
-			DEBUG_PRINT(argv[i]);
-		}
-
 			
 		DEBUG_PRINT("POST ARGS");
 			
 		argv[i+1] = NULL;
 		
-		setuid(0);
+		stat = setuid(0);
+		if(stat == -1){
+			DEBUG_PRINT("root set failed:");
+			DEBUG_PRINT(errno);
+		}
+		dup2(fd, 1);
+		
 		stat = execvp(argv[0], argv);
 		
 		DEBUG_PRINT("POST EXEC");

@@ -1,6 +1,12 @@
 #include <efi.h>
 #include <efilib.h>
 
+#ifdef SLB_DEBUG
+#define PRINT(...) Print(__VA_ARGS__)
+#else
+#define PRINT(...)
+#endif
+
 // UTILS
 
 UINT64 FileSize(EFI_FILE_HANDLE handle)
@@ -20,25 +26,25 @@ EFI_FILE_HANDLE GetVolume(EFI_BOOT_SERVICES* BS, EFI_HANDLE img)
 	EFI_FILE_HANDLE V;
 	EFI_STATUS stat;
 	
-	Print(L"INIT-GV\n");
+	PRINT(L"INIT-GV\n");
 	
 	if(img == NULL)
-		Print(L"IMG IS NULL");
+		PRINT(L"IMG IS NULL");
 		
 	if(&loaded_img == NULL)
-		Print(L"LOADED IS NULL");
+		PRINT(L"LOADED IS NULL");
 		
 	stat = uefi_call_wrapper(BS->HandleProtocol, 3, img, &LoadedImageProtocol, (void**)&loaded_img);
 	
-	Print(L"STATUS");
-	Print(u"%xh (%r)\n", stat, stat);
+	PRINT(L"STATUS");
+	PRINT(u"%xh (%r)\n", stat, stat);
 	
-	Print(L"POST-IMG-LOAD\n");
+	PRINT(L"POST-IMG-LOAD\n");
 	
 	V = LibOpenRoot(loaded_img->DeviceHandle);
 	
 	if(V == NULL)
-		Print(L"V is NULL");
+		PRINT(L"V is NULL");
 	
 	return V;
 }
@@ -62,39 +68,58 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 	EFI_FILE_HANDLE vol;
 	UINT8 num;
 	CHAR16 BootIdx[1] = {};
-	CHAR16 BootNext[9];
+	CHAR16 BootNext[8] = {};
+	EFI_STATUS stat;
+	UINT8 neededSize;
 	
 	InitializeLib(imgHandle, sysTable);
 	
 	if(imgHandle)
-		Print(L"imgHandle not null\n");
+		PRINT(L"imgHandle not null\n");
 	
-	Print(L"INIT\n");
+	PRINT(L"INIT\n");
 	
 	vol = GetVolume(sysTable->BootServices, imgHandle);
 	
-	Print(L"POST-GET-VOLUME\n");
+	PRINT(L"POST-GET-VOLUME\n");
 	
 	if(vol == NULL)
-		Print(L"Volume not found!\n");
+		PRINT(L"Volume not found!\n");
 	else{
 	uefi_call_wrapper(vol->Open, 5, vol, &EChandle, ec, EFI_FILE_MODE_READ,\
 	EFI_FILE_READ_ONLY | EFI_FILE_HIDDEN | EFI_FILE_SYSTEM);
 	
-	Print(L"POST-File-OPEN\n");
+	PRINT(L"POST-File-OPEN\n");
 		
 	num = GetECNum(EChandle);
+	
+	PRINT(L"NUM\n");
+	PRINT(L"%d\n",num);
 
-	BootIdx[0] = num + '0';
+	BootIdx[0] = (UINT8)num;
 	
 	StrCat(BootNext, L"Boot000");
 	StrCat(BootNext, BootIdx);
+	
+	PRINT(L"BootNum\n");
+	PRINT(BootNext);
+	PRINT(L"\n");
+			
+	PRINT(L"POST-File-read\n");
+	
+	stat = uefi_call_wrapper(RT->SetVariable, 5, L"BootNext", L"1e093ae7-065b-40d6-a725-9f174e04bbe9", EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, 16, BootNext);
+
+	PRINT(L"POST-Set-var\n");
+	
+	PRINT(L"%d\n",stat);
+	
+	neededSize = 20;
+
+	stat = uefi_call_wrapper(RT->GetVariable, 5, L"BootNext", L"1e093ae7-065b-40d6-a725-9f174e04bbe9", EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, &neededSize, BootNext);
+	
+	PRINT(L"%d\n",stat);	
 		
-	Print(L"POST-File-read\n");
-	
-	uefi_call_wrapper(RT->SetVariable, 5, L"BootNext", L"1e093ae7-065b-40d6-a725-9f174e04bbe9", EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, sizeof(BootNext), BootNext);
-	
-	Print(L"POST-Set-var\n");
+	PRINT(BootNext);
 	
 	uefi_call_wrapper(EChandle->Close, 1, EChandle);
 	}

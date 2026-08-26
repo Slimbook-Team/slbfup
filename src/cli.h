@@ -5,6 +5,7 @@ extern char* product;
 extern char* bios;
 extern char* ec;
 extern char* datafile;
+extern char* devpath;
 
 #endif
 

@@ -1,0 +1,11 @@
+## Usage for Slimbook Firmware updater ##
+## Sets the NextBoot variable in NVRAM to boot to the updater ##
+
+## Dependencies
+
+GNU EFI development environment
+
+## Compile
+
+Pass your GNU EFI installation root to GNU-EFI-BASE Makefile variable 
+Pass DEBUG=1 if you want to enable a debug build
