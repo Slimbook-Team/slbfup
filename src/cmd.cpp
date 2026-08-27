@@ -4,12 +4,13 @@
 #include "unistd.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <sys/wait.h>
 
+#include <cstring>
 #include <iostream>
 #include <string>
 #include <vector>
-
 
 int run_cmd(std::string cmd, std::vector<std::string>args)
 {
@@ -20,7 +21,8 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	
 	if(pid == 0)
 	{
-		int fd = open("/var/log/slb", O_RDWR | O_CREAT, S_IRUSR | SIWUSR);
+		int fd = open("/dev/null", O_WRONLY);
+		int old_fd = dup(1);
 		char* argv[7];
 		int i = 1;
 		
@@ -38,6 +40,7 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 			DEBUG_PRINT("root set failed:");
 			DEBUG_PRINT(errno);
 		}
+		
 		dup2(fd, 1);
 		
 		stat = execvp(argv[0], argv);
@@ -47,13 +50,16 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 		if(stat < 0)
 			exit(stat);
 			
-			
+		dup2(old_fd, 1);
+		close(old_fd);
+		close(fd);
+		
 		return 0;
 	}
 	else{
-		int ret = waitpid(pid, &stat, 0);
+		int cpid = waitpid(pid, &stat, 0);
 		
-		if(ret > 0 and WIFEXITED(stat))
+		if(cpid > 0 and WIFEXITED(stat))
 			return WEXITSTATUS(stat);
 			
 		return 1;

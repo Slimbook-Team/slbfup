@@ -41,7 +41,7 @@ void copy_data(enum _ENTRY_PATH type, const char* dir)
 	DEBUG_PRINT("entry");
 	DEBUG_PRINT(entry_dir.parent_path());
 	
-	std::filesystem::copy(src, entry_dir);
+	std::filesystem::copy(src, entry_dir, std::filesystem::copy_options::recursive);
 
 }
 
@@ -53,7 +53,7 @@ int create_entry()
 	char* entry_name = (char*)calloc(1, 50);
 	char* path = (char*)calloc(1, 80);
 	enum _ENTRY_PATH type;
-	std::vector<std::string> v = {"-c", "-L", "\"BAU\"", "-l"};
+	std::vector<std::string> v = {"-c", "-L", "BAU", "-l"};
 	int ret;
 	
 	std::strcat(entry_name, product);
@@ -81,6 +81,7 @@ int create_entry()
 	
 	std::strcat(path, "\\EFI\\");
 	std::strcat(path, entry_name);
+	std::strcat(path, "\\boot");
 	std::strcat(path, "\\bootX64.efi");
 		
 	DEBUG_PRINT("PREVEC");
@@ -93,6 +94,12 @@ int create_entry()
 	v.push_back(devpath);
 	
 	std::free(path);
+	
+	DEBUG_PRINT("ARGS");
+	
+	for(std::string n: v){
+		DEBUG_PRINT(n);	
+	}	
 	
 	DEBUG_PRINT("PRECMD");
 	

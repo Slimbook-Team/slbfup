@@ -18,6 +18,11 @@ void download_bios(){
 	int num;
 	int stat;
 	
+	if(url == NULL){
+		std::cout << "Error downloading BIOS" << std::endl;
+		exit(1);		
+	}
+	
 	num = std::rand() % 10000;
 	std::strcat(tmp, "/tmp/");
 	std::snprintf(slug, 6, "%d", num);
@@ -41,6 +46,11 @@ void download_bios(){
 		DEBUG_PRINT(res);
 		fclose(f);
 		curl_easy_cleanup(curl);
+		
+		if(res != CURLE_OK){
+			std::cout << "Error downloading BIOS" << std::endl;
+			exit(1);
+		}
 	}
 	
 	stat = extract(tmp, slug);
