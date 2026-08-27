@@ -7,5 +7,6 @@ GNU EFI development environment
 
 ## Compile
 
-Pass your GNU EFI installation root to GNU-EFI-BASE Makefile variable 
+You can pass your GNU EFI installation root to GNU-EFI-BASE Makefile variable if you wish to use source, otherwise it will search through normal package manager installs of gnu-efi
+ 
 Pass DEBUG=1 if you want to enable a debug build

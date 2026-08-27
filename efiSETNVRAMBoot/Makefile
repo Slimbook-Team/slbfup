@@ -10,11 +10,29 @@ GNU-EFI-BASE :=
 
 DEBUG :=
 
-CC_LIB := -I$(GNU-EFI-BASE)/inc
-LD_LIB := -L$(GNU-EFI-BASE)/x86_64/lib -L$(GNU-EFI-BASE)/x86_64/gnuefi
-LD_SCRIPT := -T$(GNU-EFI-BASE)/gnuefi/elf_x86_64_efi.lds
+ifneq ($(wildcard /usr/include/efi/),)
+	INSTALLED_GNU_EFI := 1
+else
+	INSTALLED_GNU_EFI := 0
+endif
 
-EFI_CRT := $(GNU-EFI-BASE)/x86_64/gnuefi/crt0-efi-x86_64.o
+ifneq (, $(GNU-EFI-BASE))
+	INSTALLED_GNU_EFI := 0
+endif
+
+ifeq ($(INSTALLED_GNU_EFI),1)
+	CC_LIB := -I/usr/include/efi/
+	LD_LIB := -L/usr/lib/
+	LD_SCRIPT := -T/usr/lib/elf_x86_64_efi.lds
+
+	EFI_CRT := /usr/lib/crt0-efi-x86_64.o
+else
+	CC_LIB := -I$(GNU-EFI-BASE)/inc
+	LD_LIB := -L$(GNU-EFI-BASE)/x86_64/lib -L$(GNU-EFI-BASE)/x86_64/gnuefi
+	LD_SCRIPT := -T$(GNU-EFI-BASE)/gnuefi/elf_x86_64_efi.lds
+
+	EFI_CRT := $(GNU-EFI-BASE)/x86_64/gnuefi/crt0-efi-x86_64.o
+endif
 
 CC_FLAGS := -fpic -ffreestanding -fno-stack-protector -fno-stack-check
 CC_FLAGS += -fshort-wchar -mno-red-zone -maccumulate-outgoing-args
