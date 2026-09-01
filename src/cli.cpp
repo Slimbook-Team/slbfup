@@ -35,7 +35,9 @@ int main(int argc, char** argv)
 	
 	std::cout<<"BIOS: "<<bios<<std::endl;
 	std::cout<<"EC: "<<ec<<std::endl;
-	int i ;
+	int i;
+	
+	int ret;
 	
 	std::srand(std::time({}));
 
@@ -70,7 +72,12 @@ int main(int argc, char** argv)
 		DEBUG_PRINT("datafile NULL!");
 			
 	download_bios();
-	create_entry();
-			
+	ret = create_entry();
+	
+	if(ret){
+		DEBUG_PRINT("efibootmgr did not exit with 0");
+		DEBUG_PRINT(ret);
+	}
+	
 	return 0;
 }

@@ -8,7 +8,12 @@
 #include <cstring>
 #include <filesystem>
 #include <iostream>
+#include <regex>
 #include <string>
+
+#define efi_entry_name "BAU"
+
+static void __set_boot_next(void);
 
 enum _ENTRY_PATH
 {
@@ -53,7 +58,7 @@ int create_entry()
 	char* entry_name = (char*)calloc(1, 50);
 	char* path = (char*)calloc(1, 80);
 	enum _ENTRY_PATH type;
-	std::vector<std::string> v = {"-c", "-L", "BAU", "-l"};
+	std::vector<std::string> v = {"-c", "-L", efi_entry_name, "-l"};
 	int ret;
 	
 	std::strcat(entry_name, product);
@@ -93,8 +98,12 @@ int create_entry()
 	v.push_back("-d");
 	v.push_back(devpath);
 	
-	std::free(path);
+	DEBUG_PRINT("DEVICE");
+	DEBUG_PRINT(devpath);
 	
+	std::free(path);
+	std::free(entry_name);
+		
 	DEBUG_PRINT("ARGS");
 	
 	for(std::string n: v){
@@ -105,10 +114,67 @@ int create_entry()
 	
 	ret = run_cmd("/usr/bin/efibootmgr", v);
 	
-	DEBUG_PRINT("EFIBOOTMGR exit code");
+	DEBUG_PRINT("EFIBOOTMGR add entry exit code");
 	DEBUG_PRINT(ret);
 	
-	std::free(entry_name);
+	__set_boot_next();
 	
 	return ret;
+}
+
+static void __set_boot_next(){
+	FILE* p;
+	std::cmatch m;
+	char* buf;
+	int len;
+	int ret;
+	int dummy;
+	char* entry_num = (char*)calloc(1, 15);
+	
+	std::strcat(entry_num, ".*");
+	std::strcat(entry_num, efi_entry_name);
+	std::strcat(entry_num, ".*\n?");
+	
+	{
+		std::regex entry(entry_num);
+	
+		p = popen("/usr/bin/efibootmgr", "r");
+	
+		if(p){
+			std::fseek(p, 0, SEEK_END);
+			len = std::ftell(p);
+		
+			std::fseek(p, 0, SEEK_SET);
+		
+			buf = (char*)calloc(1, len);
+		
+			if(buf){
+				dummy = std::fread(buf, 1, len, p);
+			}
+		}
+		
+		pclose(p);
+	
+		if(std::regex_search(buf, m, entry)){
+			std::regex num("^(.+)*");
+			
+			DEBUG_PRINT(m[0]);
+		
+			if(std::regex_search(buf, m, entry)){
+				std::vector<std::string> v = {"-n", m[0]};
+				int i;
+				
+				ret = run_cmd("/usr/bin/efibootmgr", v);
+				
+				if(ret){
+					DEBUG_PRINT("EFIBOOTMGR set next boot exit code");
+					DEBUG_PRINT(ret);
+				}
+				
+			}
+		}
+	}
+	
+	std::free(buf);
+	std::free(entry_num);
 }

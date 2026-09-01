@@ -12,6 +12,27 @@
 #include <string>
 #include <vector>
 
+static void __norm_args(std::string cmd, std::vector<std::string>args, char** argv)
+{
+	int i = 1;
+	int stat;
+	
+	*argv = (char*)cmd.c_str();
+		
+	for(; i <= args.size();i++)
+		argv[i] = (char*)args[i-1].c_str();
+			
+	DEBUG_PRINT("POST ARGS");
+			
+	argv[i+1] = NULL;
+		
+	stat = setuid(0);
+	if(stat == -1){
+		DEBUG_PRINT("root set failed:");
+		DEBUG_PRINT(errno);
+	}
+}
+
 int run_cmd(std::string cmd, std::vector<std::string>args)
 {
 	pid_t pid = fork();
@@ -23,33 +44,20 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	{
 		int fd = open("/dev/null", O_WRONLY);
 		int old_fd = dup(1);
-		char* argv[7];
-		int i = 1;
+		char* argv[9];
 		
-		*argv = (char*)cmd.c_str();
-		
-		for(; i <= args.size();i++)
-			argv[i] = (char*)args[i-1].c_str();
-			
-		DEBUG_PRINT("POST ARGS");
-			
-		argv[i+1] = NULL;
-		
-		stat = setuid(0);
-		if(stat == -1){
-			DEBUG_PRINT("root set failed:");
-			DEBUG_PRINT(errno);
-		}
+		__norm_args(cmd, args, argv);
 		
 		dup2(fd, 1);
 		
 		stat = execvp(argv[0], argv);
 		
 		DEBUG_PRINT("POST EXEC");
+		std::perror("EFIBOOTMGR");
 		
 		if(stat < 0)
 			exit(stat);
-			
+		
 		dup2(old_fd, 1);
 		close(old_fd);
 		close(fd);
