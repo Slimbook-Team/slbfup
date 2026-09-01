@@ -38,7 +38,7 @@ CC_FLAGS := -fpic -ffreestanding -fno-stack-protector -fno-stack-check
 CC_FLAGS += -fshort-wchar -mno-red-zone -maccumulate-outgoing-args
 
 ifeq ($(DEBUG), 1)
-	CC_FLAGS += -DDEBUG
+	CC_FLAGS += -DSLB_DEBUG
 endif
 
 LD_FLAGS := -shared -Bsymbolic

@@ -11,14 +11,14 @@ endif
 
 @echo "Flashing %FlashStr%, please wait.."
 
-@fs0:
-@fs1:
-@fs2:
-@fs3:
-@fs4:
-@fs5:
-@fs6:
-@fs7:
+fs0:
+fs1:
+fs2:
+fs3:
+fs4:
+fs5:
+fs6:
+fs7:
 
 @if %SlbFlashState% == 0 then
 	main.efi

@@ -14,7 +14,10 @@ UINT64 FileSize(EFI_FILE_HANDLE handle)
 	UINT64 ret;
 	EFI_FILE_INFO* info = LibFileInfo(handle);
 	
+	PRINT(L"post info\n");
+	
 	ret = info->FileSize;
+	
 	FreePool(info);
 	
 	return ret;
@@ -29,14 +32,11 @@ EFI_FILE_HANDLE GetVolume(EFI_BOOT_SERVICES* BS, EFI_HANDLE img)
 	PRINT(L"INIT-GV\n");
 	
 	if(img == NULL)
-		PRINT(L"IMG IS NULL");
-		
-	if(&loaded_img == NULL)
-		PRINT(L"LOADED IS NULL");
-		
+		PRINT(L"IMG IS NULL\n");
+
 	stat = uefi_call_wrapper(BS->HandleProtocol, 3, img, &LoadedImageProtocol, (void**)&loaded_img);
 	
-	PRINT(L"STATUS");
+	PRINT(L"STATUS\n");
 	PRINT(u"%xh (%r)\n", stat, stat);
 	
 	PRINT(L"POST-IMG-LOAD\n");
@@ -44,12 +44,48 @@ EFI_FILE_HANDLE GetVolume(EFI_BOOT_SERVICES* BS, EFI_HANDLE img)
 	V = LibOpenRoot(loaded_img->DeviceHandle);
 	
 	if(V == NULL)
-		PRINT(L"V is NULL");
+		PRINT(L"V is NULL\n");
 	
 	return V;
 }
 
-// END UTILS
+CHAR16* __GetVarPath(EFI_FILE_HANDLE handle)
+{
+	UINT64 size = FileSize(handle);
+	UINT16* buf = AllocatePool(size);
+	EFI_STATUS stat;
+	
+	stat = uefi_call_wrapper(handle->Read, 3, handle, &size, (void*)buf);
+	
+	PRINT(u"%xh (%r)\n", stat, stat);
+	
+	PRINT(L"%llu\n", size);
+	
+	return (CHAR16*)buf;
+}
+
+CHAR16* GetVarPath(EFI_FILE_HANDLE vol)
+{
+	CHAR16* name = L"varpath.text";
+	CHAR16* path;
+	EFI_FILE_HANDLE fileHandle;
+	EFI_STATUS stat;
+	
+	PRINT(L"GETVARPATH start\n");
+	
+	stat = uefi_call_wrapper(vol->Open, 5, vol, &fileHandle, name, EFI_FILE_MODE_READ,\
+	EFI_FILE_READ_ONLY | EFI_FILE_HIDDEN | EFI_FILE_SYSTEM);
+	
+	PRINT(u"%xh (%r)\n", stat, stat);
+	PRINT(name);
+	
+	path = __GetVarPath(fileHandle);
+	
+	PRINT(path);
+	
+	return path;
+}
+
 
 UINT8 GetECNum(EFI_FILE_HANDLE handle)
 {
@@ -61,9 +97,10 @@ UINT8 GetECNum(EFI_FILE_HANDLE handle)
 	return buf[0];
 }
 
+// END UTILS
+
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 {
-	CHAR16* ec = L"ECnum.text";
 	EFI_FILE_HANDLE EChandle;
 	EFI_FILE_HANDLE vol;
 	UINT8 num;
@@ -71,7 +108,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 	CHAR16 BootNext[8] = {};
 	EFI_STATUS stat;
 	UINT8 neededSize;
-	
+
 	InitializeLib(imgHandle, sysTable);
 	
 	if(imgHandle)
@@ -86,11 +123,29 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 	if(vol == NULL)
 		PRINT(L"Volume not found!\n");
 	else{
-	uefi_call_wrapper(vol->Open, 5, vol, &EChandle, ec, EFI_FILE_MODE_READ,\
+	CHAR16 ec[80] = {'\0'};
+	CHAR16* basePath = GetVarPath(vol);
+	
+	
+	StrCat(ec, L"efi\\");
+	StrCat(ec, basePath);
+	StrCat(ec, L"\\");
+	StrCat(ec, L"ECnum.text");
+	
+	PRINT(ec);
+	
+	stat = uefi_call_wrapper(vol->Open, 5, vol, &EChandle, ec, EFI_FILE_MODE_READ,\
 	EFI_FILE_READ_ONLY | EFI_FILE_HIDDEN | EFI_FILE_SYSTEM);
 	
-	PRINT(L"POST-File-OPEN\n");
+	PRINT(u"%xh (%r)\n", stat, stat);
 		
+	PRINT(L"POST-File-OPEN\n");
+	
+	PRINT(L"INFO\n");
+	PRINT(L"VOL :%d\n", (unsigned long) vol);
+	PRINT(L"Handle :%d\n", (unsigned long) EChandle);	
+	PRINT(L"Textfile :%d\n", (unsigned long) ec);			
+
 	num = GetECNum(EChandle);
 	
 	PRINT(L"NUM\n");
@@ -122,6 +177,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 	PRINT(BootNext);
 	
 	uefi_call_wrapper(EChandle->Close, 1, EChandle);
+	uefi_call_wrapper(vol->Close, 1, vol);	
 	}
 	return EFI_SUCCESS;
 }
