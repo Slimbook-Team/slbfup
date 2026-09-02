@@ -49,17 +49,19 @@ EFI_FILE_HANDLE GetVolume(EFI_BOOT_SERVICES* BS, EFI_HANDLE img)
 	return V;
 }
 
-CHAR16* __GetVarPath(EFI_FILE_HANDLE handle)
+CHAR16* __GetVarPath(EFI_FILE_HANDLE handle, UINT64* size)
 {
-	UINT64 size = FileSize(handle);
-	UINT16* buf = AllocatePool(size);
+	UINT8* buf;
 	EFI_STATUS stat;
 	
-	stat = uefi_call_wrapper(handle->Read, 3, handle, &size, (void*)buf);
+	*size = FileSize(handle);
+	buf = AllocateZeroPool(*size);
+	
+	stat = uefi_call_wrapper(handle->Read, 3, handle, size, (void*)buf);
 	
 	PRINT(u"%xh (%r)\n", stat, stat);
 	
-	PRINT(L"%llu\n", size);
+	PRINT(L"%llu\n", *size);
 	
 	return (CHAR16*)buf;
 }
@@ -70,6 +72,8 @@ CHAR16* GetVarPath(EFI_FILE_HANDLE vol)
 	CHAR16* path;
 	EFI_FILE_HANDLE fileHandle;
 	EFI_STATUS stat;
+	UINT32 i;
+	UINT64 size;
 	
 	PRINT(L"GETVARPATH start\n");
 	
@@ -77,11 +81,10 @@ CHAR16* GetVarPath(EFI_FILE_HANDLE vol)
 	EFI_FILE_READ_ONLY | EFI_FILE_HIDDEN | EFI_FILE_SYSTEM);
 	
 	PRINT(u"%xh (%r)\n", stat, stat);
-	PRINT(name);
 	
-	path = __GetVarPath(fileHandle);
+	path = __GetVarPath(fileHandle, &size);
 	
-	PRINT(path);
+	path[size/2] = L'\0';
 	
 	return path;
 }
@@ -90,7 +93,7 @@ CHAR16* GetVarPath(EFI_FILE_HANDLE vol)
 UINT8 GetECNum(EFI_FILE_HANDLE handle)
 {
 	UINT64 size = FileSize(handle);
-	UINT8* buf = AllocatePool(size);
+	UINT8* buf = AllocateZeroPool(size);
 	
 	uefi_call_wrapper(handle->Read, 3, handle, &size, buf);
 	
@@ -126,6 +129,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 	CHAR16 ec[80] = {'\0'};
 	CHAR16* basePath = GetVarPath(vol);
 	
+	PRINT(L"OPEN EC path\n");
 	
 	StrCat(ec, L"efi\\");
 	StrCat(ec, basePath);
