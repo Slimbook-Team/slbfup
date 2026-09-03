@@ -33,7 +33,7 @@ void copy_data(enum _ENTRY_PATH type, const char* dir)
 	std::strcat(fullpath, product);
 	DEBUG_PRINT(fullpath);
 	
-	std::filesystem::path entry_dir = std::filesystem::path((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("EFI/") + std::string(dir));
+	std::filesystem::path entry_dir = std::filesystem::path((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("EFI/") + +SLB_FOLDER_EFI+ "/"+ std::string(dir));
 	std::filesystem::path src = std::filesystem::path(fullpath);
 	
 	DEBUG_PRINT((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("EFI/") + SLB_FOLDER_EFI 
@@ -97,7 +97,6 @@ int create_entry()
 	copy_data(type, entry_name);
 	
 	std::strcat(path, "\\EFI\\");
-	std::strcat(path, "\\");
 	std::strcat(path, SLB_FOLDER_EFI);
 	std::strcat(path, "\\");
 	std::strcat(path, entry_name);
@@ -127,7 +126,7 @@ int create_entry()
 	
 	DEBUG_PRINT("PRECMD");
 	
-	ret = run_cmd("/usr/bin/efibootmgr", v);
+	ret = run_cmd("efibootmgr", v);
 	
 	DEBUG_PRINT("EFIBOOTMGR add entry exit code");
 	DEBUG_PRINT(ret);
@@ -138,7 +137,6 @@ int create_entry()
 }
 
 static void __set_boot_next(){
-	FILE* p;
 	std::smatch m;
 	char* buf;
 	int len;
@@ -147,6 +145,7 @@ static void __set_boot_next(){
 	std::string entry_num = ".*";
 	std::string buf2;
 	int i;
+	FILE* p;
 	
 	entry_num += std::string(efi_entry_name);
 	entry_num += ".*\n?";
@@ -154,7 +153,7 @@ static void __set_boot_next(){
 	{
 		std::regex entry(entry_num);
 	
-		p = popen("/usr/bin/efibootmgr", "r");
+		p = run_cmd2("/usr/bin/efibootmgr");
 	
 		if(p){
 			std::fseek(p, 0, SEEK_END);
