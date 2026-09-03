@@ -2,6 +2,7 @@
 #include <slimbook.h>
 #include "cli.h"
 #include "debug.h"
+#include "dev.h"
 #include "dl.h"
 #include "file.h"
 
@@ -63,9 +64,8 @@ int main(int argc, char** argv)
 	}
 	
 	if(devpath == NULL){
-		DEBUG_PRINT("DEVPATH NULL!");
-		show_help();
-		return 1;
+		DEBUG_PRINT("DEVPATH NULL!, probing");
+		devpath = (char*)getESPMount().c_str();
 	}
 	
 	if(datafile == NULL)

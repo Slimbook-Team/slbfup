@@ -1,4 +1,4 @@
-OUT := main
+OUT := SlbFwUp_helper
 
 CC := gcc
 LD := ld

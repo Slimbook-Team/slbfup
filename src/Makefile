@@ -2,7 +2,7 @@ OUT := fup
 
 CC := g++$(SRC_FILES)
 
-SRC_FILES := cli.cpp cmd.cpp comp.cpp dl.cpp file.cpp
+SRC_FILES := cli.cpp cmd.cpp comp.cpp dl.cpp file.cpp dev.cpp
 
 DEBUG :=
 

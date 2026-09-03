@@ -12,6 +12,7 @@
 #include <string>
 
 #define efi_entry_name "BAU"
+#define SLB_FOLDER_EFI "SLBFUP"
 
 static void __set_boot_next(void);
 
@@ -35,7 +36,8 @@ void copy_data(enum _ENTRY_PATH type, const char* dir)
 	std::filesystem::path entry_dir = std::filesystem::path((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("EFI/") + std::string(dir));
 	std::filesystem::path src = std::filesystem::path(fullpath);
 	
-	DEBUG_PRINT((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("EFI/") + std::string(dir));
+	DEBUG_PRINT((type == ENTRY_PATH_BOOT ?  "/boot/efi/" : "/efi/") + std::string("EFI/") + SLB_FOLDER_EFI 
+	 "/" + std::string(dir));
 		
 	std::free(fullpath);
 	std::free(slug);
@@ -50,6 +52,20 @@ void copy_data(enum _ENTRY_PATH type, const char* dir)
 
 }
 
+static void __setInfoDir(std::filesystem::path* upd, enum _ENTRY_PATH* type, std::filesystem::path path, char* entry_name){
+	std::filesystem::path slbFolder = std::filesystem::path(path.string()+"/EFI/"+SLB_FOLDER_EFI);
+	
+	if(!std::filesystem::exists(slbFolder)){
+		std::filesystem::create_directory(slbFolder);
+	}
+	
+	*upd = std::filesystem::path(path.string()+"/EFI"+SLB_FOLDER_EFI+std::string(entry_name)); 
+	*type = path.string() == "/boot/efi" ? ENTRY_PATH_BOOT : ENTRY_PATH_EFI;
+	
+	
+	std::filesystem::create_directory(*upd);
+}
+
 int create_entry()
 {
 	std::filesystem::path boot = std::filesystem::path("/boot/efi");
@@ -58,7 +74,7 @@ int create_entry()
 	char* entry_name = (char*)calloc(1, 50);
 	char* path = (char*)calloc(1, 80);
 	enum _ENTRY_PATH type;
-	std::vector<std::string> v = {"-c", "-L", efi_entry_name, "-l"};
+	std::vector<std::string> v = {"-c", "-L", "BAU", "-l"};
 	int ret;
 	
 	std::strcat(entry_name, product);
@@ -69,22 +85,21 @@ int create_entry()
 	DEBUG_PRINT(entry_name);
 	
 	if(std::filesystem::exists(boot)){
-		type = ENTRY_PATH_BOOT;
-		upd = std::filesystem::path(boot.string()+"/EFI/"+std::string(entry_name)); 
+		__setInfoDir(&upd, &type, boot, entry_name);
 	}
 	else if(std::filesystem::exists(efi)){
-		type = ENTRY_PATH_EFI;
-		upd = std::filesystem::path(efi.string()+"/EFI/"+std::string(entry_name)); 
+		__setInfoDir(&upd, &type, efi, entry_name);
 	}
 	else{
 		return 0;
 	}
 	
-	std::filesystem::create_directory(upd);
-		
 	copy_data(type, entry_name);
 	
 	std::strcat(path, "\\EFI\\");
+	std::strcat(path, "\\");
+	std::strcat(path, SLB_FOLDER_EFI);
+	std::strcat(path, "\\");
 	std::strcat(path, entry_name);
 	std::strcat(path, "\\boot");
 	std::strcat(path, "\\bootX64.efi");
@@ -124,16 +139,17 @@ int create_entry()
 
 static void __set_boot_next(){
 	FILE* p;
-	std::cmatch m;
+	std::smatch m;
 	char* buf;
 	int len;
 	int ret;
 	int dummy;
-	char* entry_num = (char*)calloc(1, 15);
+	std::string entry_num = ".*";
+	std::string buf2;
+	int i;
 	
-	std::strcat(entry_num, ".*");
-	std::strcat(entry_num, efi_entry_name);
-	std::strcat(entry_num, ".*\n?");
+	entry_num += std::string(efi_entry_name);
+	entry_num += ".*\n?";
 	
 	{
 		std::regex entry(entry_num);
@@ -147,20 +163,30 @@ static void __set_boot_next(){
 			std::fseek(p, 0, SEEK_SET);
 		
 			buf = (char*)calloc(1, len);
+			
+			DEBUG_PRINT("len");
+			DEBUG_PRINT(len);
+			
+			for(i = 0; i < len; i++){
+				DEBUG_PRINT(buf[i]);
+			}
+			
 		
 			if(buf){
 				dummy = std::fread(buf, 1, len, p);
 			}
+			
+			buf2 = std::string(buf);
 		}
 		
 		pclose(p);
 	
-		if(std::regex_search(buf, m, entry)){
+		if(std::regex_search(buf2, m, entry)){
 			std::regex num("^(.+)*");
 			
 			DEBUG_PRINT(m[0]);
 		
-			if(std::regex_search(buf, m, entry)){
+			if(std::regex_search(buf2, m, entry)){
 				std::vector<std::string> v = {"-n", m[0]};
 				int i;
 				
@@ -176,5 +202,4 @@ static void __set_boot_next(){
 	}
 	
 	std::free(buf);
-	std::free(entry_num);
 }

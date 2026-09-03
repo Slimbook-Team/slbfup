@@ -52,7 +52,7 @@ EFI_FILE_HANDLE GetVolume(EFI_BOOT_SERVICES* BS, EFI_HANDLE img)
 }
 
 CHAR16* __GetVarPath(EFI_FILE_HANDLE handle, UINT64* size)
-{
+{-
 	UINT8* buf;
 	EFI_STATUS stat;
 	
