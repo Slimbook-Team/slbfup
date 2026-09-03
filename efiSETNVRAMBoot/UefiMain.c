@@ -7,6 +7,8 @@
 #define PRINT(...)
 #endif
 
+#define SLB_UUID L"1e093ae7-065b-40d6-a725-9f174e04bbe9"
+
 // UTILS
 
 UINT64 FileSize(EFI_FILE_HANDLE handle)
@@ -100,6 +102,59 @@ UINT8 GetECNum(EFI_FILE_HANDLE handle)
 	return buf[0];
 }
 
+void DelFlashState(){
+	EFI_STATUS stat;
+	
+	PRINT(L"SETFLASHSTATE\n");
+	
+	stat = uefi_call_wrapper(RT->SetVariable, 5, L"SlbFlashState", SLB_UUID, 0, 0, NULL);
+	
+	PRINT(u"%xh (%r)\n", stat, stat);	
+}
+
+void SetFlashState(CHAR16* value)
+{
+	EFI_STATUS stat;
+	UINT32 neededSize = 2;
+	
+	PRINT(L"SETFLASHSTATE\n");
+	
+	stat = uefi_call_wrapper(RT->SetVariable, 5, L"SlbFlashState", SLB_UUID, EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, &neededSize, value);
+	
+	PRINT(u"%xh (%r)\n", stat, stat);
+
+}
+
+UINT8 GetFlashState()
+{
+	UINT8* buf = AllocateZeroPool(2);
+	EFI_STATUS stat;
+	UINT32 neededSize = 2;
+	UINT32 i;
+	
+	PRINT(L"GETFLASHSTATE\n");
+
+	stat = uefi_call_wrapper(RT->GetVariable, 5, L"SlbFlashState", SLB_UUID, EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, &neededSize, buf);
+	
+	PRINT(L"%d\n", neededSize);
+	
+	PRINT(u"%xh (%r)\n", stat, stat);
+	
+	if(stat == 1){
+		SetFlashState(L"0");
+		buf[0] = 0+ '0';
+	}
+	if(buf[0] != 0 && buf[0] != 1){
+		DelFlashState();
+		SetFlashState(L"0");
+	}
+	
+	buf[0] += '0';
+	buf[1] = '\0';
+	
+	return buf[0];
+}
+
 // END UTILS
 
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
@@ -118,6 +173,10 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 		PRINT(L"imgHandle not null\n");
 	
 	PRINT(L"INIT\n");
+	
+	if(GetFlashState() == 0){
+		SetFlashState(L"1");
+	}
 	
 	vol = GetVolume(sysTable->BootServices, imgHandle);
 	
@@ -166,7 +225,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 			
 	PRINT(L"POST-File-read\n");
 	
-	stat = uefi_call_wrapper(RT->SetVariable, 5, L"BootNext", L"1e093ae7-065b-40d6-a725-9f174e04bbe9", EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, 16, BootNext);
+	stat = uefi_call_wrapper(RT->SetVariable, 5, L"BootNext", SLB_UUID, EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, 16, BootNext);
 
 	PRINT(L"POST-Set-var\n");
 	
@@ -174,7 +233,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE imgHandle, EFI_SYSTEM_TABLE* sysTable)
 	
 	neededSize = 20;
 
-	stat = uefi_call_wrapper(RT->GetVariable, 5, L"BootNext", L"1e093ae7-065b-40d6-a725-9f174e04bbe9", EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, &neededSize, BootNext);
+	stat = uefi_call_wrapper(RT->GetVariable, 5, L"BootNext", SLB_UUID, EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS, &neededSize, BootNext);
 	
 	PRINT(L"%d\n",stat);	
 		
