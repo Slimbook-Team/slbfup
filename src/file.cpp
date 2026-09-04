@@ -96,33 +96,32 @@ int create_entry()
 	
 	copy_data(type, entry_name);
 	
-	std::strcat(path, "\\EFI\\");
+	std::strcat(path, "/EFI/");
 	std::strcat(path, SLB_FOLDER_EFI);
-	std::strcat(path, "\\");
+	std::strcat(path, "/");
 	std::strcat(path, entry_name);
-	std::strcat(path, "\\boot");
-	std::strcat(path, "\\bootX64.efi");
+	std::strcat(path, "/boot");
+	std::strcat(path, "/bootX64.efi");
 		
 	DEBUG_PRINT("PREVEC");
 	
 	DEBUG_PRINT(path);
 	
 	v.push_back(path);
+
+	DEBUG_PRINT("DEVICE");
+	DEBUG_PRINT(devpath);
 	
 	v.push_back("-d");
 	v.push_back(devpath);
 	
-	DEBUG_PRINT("DEVICE");
-	DEBUG_PRINT(devpath);
+	v.push_back("-p");
+	v.push_back(devpart);
 	
-	std::free(path);
+	DEBUG_PRINT("PART");
+	DEBUG_PRINT(devpart);
+
 	std::free(entry_name);
-		
-	DEBUG_PRINT("ARGS");
-	
-	for(std::string n: v){
-		DEBUG_PRINT(n);	
-	}	
 	
 	DEBUG_PRINT("PRECMD");
 	
@@ -132,6 +131,8 @@ int create_entry()
 	DEBUG_PRINT(ret);
 	
 	__set_boot_next();
+	
+	std::free(path);
 	
 	return ret;
 }
@@ -153,8 +154,12 @@ static void __set_boot_next(){
 	{
 		std::regex entry(entry_num);
 	
-		p = run_cmd2("/usr/bin/efibootmgr");
-	
+		p = run_cmd2("efibootmgr");
+		
+		DEBUG_PRINT(p);
+		
+		return;
+		
 		if(p){
 			std::fseek(p, 0, SEEK_END);
 			len = std::ftell(p);

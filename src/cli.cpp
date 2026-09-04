@@ -17,13 +17,14 @@ char* bios = (char*)slb_info_bios_version();
 char* ec = (char*)slb_info_ec_firmware_release();
 char* datafile;
 char* devpath;
+char* devpart;
 
 void show_help()
 {
 	std::cout<<"Slimbook Firmware Updater"<<std::endl;
 	std::cout<<"Usage: slbfup ..."<<std::endl;
 	std::cout<<"Commands:"<<std::endl;
-	std::cout<<"device: specifies the device path"<<std::endl;
+	std::cout<<"device: specifies the device path, by default it probes for mounts to find the device"<<std::endl;
 	#ifdef DEBUG
 	std::cout<<"datafile: overrides datafile (internal tests, uses file:// instead of https://)"<<std::endl;
 	#endif
@@ -54,7 +55,7 @@ int main(int argc, char** argv)
 			cmdarg = argv[i+1];
 			
 			if(!cmdarg.empty()){
-				devpath = (char*)cmdarg.c_str();
+				devpath = cmdarg.data();
 			}
 		}
 		if(command.compare("datafile") == 0){
@@ -63,14 +64,16 @@ int main(int argc, char** argv)
 		
 	}
 	
-	if(devpath == NULL){
+	if(devpath == NULL || devpart == NULL){
 		DEBUG_PRINT("DEVPATH NULL!, probing");
-		devpath = (char*)getESPMount().c_str();
+		devpath = getESPDev().data();
+		devpart = getESPPart().data();
+		DEBUG_PRINT(devpath);
 	}
-	
+		
 	if(datafile == NULL)
 		DEBUG_PRINT("datafile NULL!");
-			
+		
 	download_bios();
 	ret = create_entry();
 	

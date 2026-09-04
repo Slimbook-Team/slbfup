@@ -19,19 +19,14 @@ static inline void __norm_args(std::string cmd, std::vector<std::string>args, ch
 	
 	argv[0] = (char*)cmd.data();
 		
-	for(; i <= args.size();i++)
+	for(; i <= args.size();i++){
 		argv[i] = (char*)args[i-1].data();
-			
-	DEBUG_PRINT("POST ARGS");
-	DEBUG_PRINT(args.size());
-	DEBUG_PRINT(i);
-			
-	argv[i+1] = NULL;
-	
-	for(i = 0; i < 9; i++){
 		DEBUG_PRINT(argv[i]);
 	}
-		
+			
+	DEBUG_PRINT("POST ARGS");
+			
+	argv[i+1] = NULL;
 		
 	stat = setuid(0);
 	if(stat == -1){
@@ -49,10 +44,10 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	{
 		int fd = open("/dev/null", O_WRONLY);
 		int old_fd = dup(1);
-		char* argv[9];
+		char* argv[11];
 		int i;
 		
-		for(i = 0; i < 9; i++){
+		for(i = 0; i < 11; i++){
 			argv[i] = NULL;
 		}
 		
@@ -60,18 +55,17 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 		
 		__norm_args(cmd, args, argv);
 		
-		dup2(fd, 1);
+		//dup2(fd, 1);
 		
-		stat = execvp(argv[0], argv+1);
+		stat = execvp(argv[0], argv);
 		
 		DEBUG_PRINT("POST EXEC");
 		std::perror("EFIBOOTMGR");
 		
 		DEBUG_PRINT(stat);
 		
-		dup2(old_fd, 1);
-		close(old_fd);
-		close(fd);
+		//dup2(old_fd, 1);
+		//close(fd);
 		
 		if(stat < 0)
 			exit(stat);	
@@ -96,23 +90,30 @@ FILE* run_cmd2(std::string cmd){
 	int stat;
 	
 	dummy = pipe(fds);
+	std::perror("CMD PIPE");
+	
 	pid = fork();
 	
 	if(pid == 0){
 		close(fds[1]);
+		std::perror("CMD CLOSE");
 		dup2(fds[0], 1);
-		close(fds[0]);
+		std::perror("CMD DUP");
 		
-		stat = execvp(_cmd[0], _cmd+1);
+		stat = execvp(_cmd[0], &_cmd[0]);
 		
-		DEBUG_PRINT(errno);
+		std::perror("EFIBOOTMGR STANDALONE");
 		
-		if(stat < 0)
-			exit(stat);	
-			
-		return NULL;
+		DEBUG_PRINT(stat);
+		
+		exit(1);
 	}
 	else{
-		return fdopen(fds[1], "a");
+		int cpid = waitpid(pid, &stat, 0);
+		
+		if(cpid > 0 and WIFEXITED(stat))
+			return fdopen(fds[1], "a");
+			
+		return NULL;
 	}
 }

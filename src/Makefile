@@ -10,10 +10,10 @@ CC_FLAGS := -O2
 LIBS := -lcurl -larchive -lslimbook
 
 ifeq ($(DEBUG), 1)
-	CC_FLAGS += -DDEBUG -g3
+	CC_FLAGS := -DDEBUG -g3 -O0
 endif
 
-all: compile
+all: compile strip
 
 compile:
 	@echo "Compiling"
@@ -21,5 +21,9 @@ compile:
 
 clean:
 	@rm $(OUT)
+	
+strip:
+	@echo "Stripping"
+	@strip --strip-unneeded $(OUT)
 
 .PHONY := all

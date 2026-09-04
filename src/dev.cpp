@@ -3,10 +3,11 @@
 
 #include "mntent.h"
 
-#include <string>
+#include <cctype>
 #include <cstdlib>
+#include <string>
 
-std::string getESPMount(){
+static std::string __getESPMount(){
 	struct mntent* ent;
 	FILE* mounts;
 	std::string ESP;
@@ -29,3 +30,27 @@ std::string getESPMount(){
 	
 	return NULL;
 }
+
+std::string getESPPart(){
+	DEBUG_PRINT("getESPPart");
+	
+	std::string full = __getESPMount();
+	std::string part = full.substr(full.size() - 1, 1);
+
+	return part;
+}
+
+std::string getESPDev(){
+	DEBUG_PRINT("getESPDev");
+	
+	std::string full = __getESPMount();
+	std::string dev = full.substr(0, full.size() - 2);
+	
+	
+	if(!std::isdigit(dev.at(dev.size() -1))){
+		dev = full.substr(0, full.size() - 1);
+	}
+		
+	return dev;
+}
+

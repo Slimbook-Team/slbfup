@@ -3,6 +3,7 @@
 
 #include <string>
 
-std::string getESPMount(void);
+std::string getESPDev(void);
+std::string getESPPart(void);
 
 #endif
