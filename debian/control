@@ -1,0 +1,13 @@
+Source: slbfup
+Section: utils
+Priority: optional
+Maintainer: Slimbook <dev@slimbook.es>
+Build-Depends: debhelper-compat (=13), make, g++ (>=11), libcurl4-openssl-dev | libcurl4-gnutls-dev, libarchive-dev, libslimbook-dev, libjson-c-dev
+Standards-Version: 4.6.0
+Homepage: https://github.com/Slimbook-Team/slbfup
+
+Package: slbfup
+Architecture: any
+Depends: ${misc:Depends}
+Description: Slimbook firmware upgrade tool
+ Slimbook firmware upgrade command line tool allows users to easily update BIOS and EC
