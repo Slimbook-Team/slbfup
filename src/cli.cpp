@@ -1,10 +1,11 @@
-
-#include <slimbook.h>
 #include "cli.h"
 #include "debug.h"
 #include "dev.h"
 #include "dl.h"
 #include "file.h"
+#include "json.h"
+
+#include <slimbook.h>
 
 #include <iostream>
 #include <string>
@@ -34,12 +35,11 @@ int main(int argc, char** argv)
 {
 	std::string command;
 	std::string cmdarg;
+	int i;
+	int ret;
 	
 	std::cout<<"BIOS: "<<bios<<std::endl;
 	std::cout<<"EC: "<<ec<<std::endl;
-	int i;
-	
-	int ret;
 	
 	std::srand(std::time({}));
 
@@ -50,7 +50,7 @@ int main(int argc, char** argv)
 		
 	for(i = 0; i < argc; i++){
 		command = argv[i];
-		
+
 		if(command.compare("device") == 0){
 			cmdarg = argv[i+1];
 			
@@ -74,6 +74,7 @@ int main(int argc, char** argv)
 	if(datafile == NULL)
 		DEBUG_PRINT("datafile NULL!");
 		
+	download_ver();
 	download_bios();
 	ret = create_entry();
 	

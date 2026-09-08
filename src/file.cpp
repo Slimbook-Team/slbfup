@@ -48,8 +48,9 @@ void copy_data(enum _ENTRY_PATH type, const char* dir)
 	DEBUG_PRINT("entry");
 	DEBUG_PRINT(entry_dir.parent_path());
 	
+	DEBUG_PRINT("copying..");
 	std::filesystem::copy(src, entry_dir, std::filesystem::copy_options::recursive);
-
+	DEBUG_PRINT("copied..");
 }
 
 static void __setInfoDir(std::filesystem::path* upd, enum _ENTRY_PATH* type, std::filesystem::path path, char* entry_name){

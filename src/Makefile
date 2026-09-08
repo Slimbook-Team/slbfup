@@ -2,22 +2,25 @@ OUT := fup
 
 CC := g++$(SRC_FILES)
 
-SRC_FILES := cli.cpp cmd.cpp comp.cpp dl.cpp file.cpp dev.cpp
+SRC_FILES := cli.cpp cmd.cpp comp.cpp dl.cpp file.cpp dev.cpp json.cpp util.cpp
 
 DEBUG :=
 
 CC_FLAGS := -O2
-LIBS := -lcurl -larchive -lslimbook
+LIBS := -lcurl -larchive -lslimbook -ljson-c
 
 ifeq ($(DEBUG), 1)
 	CC_FLAGS := -DDEBUG -g3 -O0
+
 endif
+
+LIBS_HEADERS := -I/usr/include/json-c
 
 all: compile strip
 
 compile:
 	@echo "Compiling"
-	@$(CC) $(CC_LIB) $(CC_FLAGS) $(SRC_FILES) -o $(OUT) $(LIBS)
+	@$(CC) $(CC_LIB) $(CC_FLAGS) $(SRC_FILES) $(LIBS_HEADERS) -o $(OUT) $(LIBS)
 
 clean:
 	@rm $(OUT)

@@ -49,7 +49,7 @@ int extract(char* path, char* slug)
 	struct archive* out = archive_write_disk_new();
 	struct archive_entry* entry;
 	int hdr;
-	char* outdir = (char*)std::calloc(1, 50);
+	char* outdir = (char*)std::calloc(1, 60);
 	
 	archive_write_disk_set_options(out, ARCHIVE_EXTRACT_TIME);
 	
@@ -102,6 +102,7 @@ int extract(char* path, char* slug)
 				CLEANUP(path, in, out, outdir, EXTRACT_STATUS_ERR);
 			}
 		}
+		
 	}
 	
 	CLEANUP(path, in, out, outdir, ARCHIVE_OK);
