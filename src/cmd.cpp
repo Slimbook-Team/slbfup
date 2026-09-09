@@ -21,12 +21,17 @@ static inline void __norm_args(std::string cmd, std::vector<std::string>args, ch
 		
 	for(; i <= args.size();i++){
 		argv[i] = (char*)args[i-1].data();
+	}
+	
+	argv[i] = NULL;
+	
+	DEBUG_PRINT("ARGS:");
+	
+	for(i = 0; i < args.size()-1;i++){
 		DEBUG_PRINT(argv[i]);
 	}
-			
+	
 	DEBUG_PRINT("POST ARGS");
-			
-	argv[i+1] = NULL;
 		
 	stat = setuid(0);
 	if(stat == -1){
@@ -44,16 +49,14 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	{
 		int fd = open("/dev/null", O_WRONLY);
 		int old_fd = dup(1);
-		char* argv[11];
+		char* argv[11] = {};
 		int i;
-		
-		for(i = 0; i < 11; i++){
-			argv[i] = NULL;
-		}
 		
 		DEBUG_PRINT(cmd);
 		
 		__norm_args(cmd, args, argv);
+		
+		DEBUG_PRINT("args normed");
 		
 		//dup2(fd, 1);
 		

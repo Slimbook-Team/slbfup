@@ -1,10 +1,11 @@
 #include "util.h"
+#include "debug.h"
 
 #include <cstdio>
 
-char* get_file_str(std::string path)
+std::string get_file_str(std::string path)
 {
-	char* buf = (char*)std::calloc(0, 2048);
+	std::string buf = "";
 	FILE* f;
 	size_t size;
 	char c;
@@ -12,6 +13,8 @@ char* get_file_str(std::string path)
 
 	if(path.empty())
 		return NULL;
+		
+	DEBUG_PRINT(path);
 	
 	f = fopen(path.data(), "r");
 	std::fseek(f, 0, SEEK_END);
@@ -20,8 +23,10 @@ char* get_file_str(std::string path)
 	
 	i = 0;
 	
-	while(size-- != 0 || (c = fgetc(f) != EOF))
-		buf[i++] = c;
+	while(size-- != 0 || (c = fgetc(f) != EOF)){
+		DEBUG_PRINT((char)c);
+		buf += (char)c;
+	}
 		
 	std::fclose(f);
 	
