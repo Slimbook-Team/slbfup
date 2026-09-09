@@ -2,14 +2,13 @@
 #include "debug.h"
 
 #include <cstdio>
+#include <vector>
 
 std::string get_file_str(std::string path)
 {
-	std::string buf = "";
+	std::string ret;
 	FILE* f;
 	size_t size;
-	char c;
-	int i;
 
 	if(path.empty())
 		return NULL;
@@ -19,16 +18,20 @@ std::string get_file_str(std::string path)
 	f = fopen(path.data(), "r");
 	std::fseek(f, 0, SEEK_END);
 	size = std::ftell(f);
-	std::fseek(f, 0, 0);
+	std::fseek(f, 0, SEEK_SET);
 	
-	i = 0;
+	{
+		std::vector<char> buf(size);
 	
-	while(size-- != 0 || (c = fgetc(f) != EOF)){
-		DEBUG_PRINT((char)c);
-		buf += (char)c;
+		DEBUG_PRINT("FILE SIZE");
+		DEBUG_PRINT(size);
+	
+		std::fread(buf.data(), sizeof(char), buf.size(), f);
+	
+		ret = std::string(buf.begin(), buf.end());
 	}
 		
 	std::fclose(f);
 	
-	return buf;
+	return ret;
 }
