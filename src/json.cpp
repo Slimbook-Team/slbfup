@@ -15,22 +15,36 @@
 int biosver;
 int ecver;
 
+#define CONF_PATH "/.config/slbfup"
+
+typedef enum {
+	JSON_FIRMWARE_TYPE_BIOS,
+	JSON_FIRMWARE_TYPE_EC,
+}__JSON_firmware_type;
+
 static std::string getNamePath()
 {
 	return geteuid() == 1000 ? "/root/" : "/home/"+std::string(getenv("SUDO_USER"));
 	
 }
 
+static void __write_to_conf(int type)
+{
+	FILE* f;
+	std::string path = getNamePath();	
+	path += CONF_PATH;	
+	path += "/slbver.cnf";
+	
+	f = std::fopen(path.data(), "r+");
+	
+	
+}
+
 static int __populate_bios_no(bool fallback)
 {
-	json_object* o;
+	struct json_object* o;
 	std::string str = get_file_str(VER_PATH+std::string(slug2));
 	size_t len;
-	size_t len2;
-	int i;
-	int j;
-	int no = -1;
-	int currentNo = -1;
 	
 	o = json_tokener_parse(str.data());
 	
@@ -41,67 +55,54 @@ static int __populate_bios_no(bool fallback)
 	{
 		struct json_object* o2;
 		struct json_object* o3;
+		struct json_object* o4;
+		struct json_object* o5;
 		size_t len = json_object_object_length(o);
 		int i = 0;
-		
-		DEBUG_PRINT("JSON LEN");
-		DEBUG_PRINT(len);
-		
+		int j = 0;
+		int isEC;
 		
 		json_object_object_foreach(o, key, val){
-			DEBUG_PRINT(json_object_get_type(val));
+			isEC = strcmp(key, "BIOS");
 			
-			o2 = json_object_array_get_idx(val, i++);
-			
-			DEBUG_PRINT(json_object_get_string(o2));
-			
-			json_object_object_foreach(o2, key1, val1){
-				bool match = false;
+			for(i = 0; i < json_object_array_length(val); i++){
+				o2 = json_object_array_get_idx(val, i);
 				
-				DEBUG_PRINT(key1);
-				DEBUG_PRINT(json_object_get_string(val1));
-				DEBUG_PRINT(product);
-				
-				DEBUG_PRINT("compare");
-				DEBUG_PRINT(product.compare(json_object_get_string(val1)));
-				
-				match = strcmp("product", key1) == 0 && product.compare(json_object_get_string(val1)) == 0 ? true : false;
-				
-				DEBUG_PRINT(match);
-				
-				if(match){
-					o3 = json_object_get(o2);
+				json_object_object_foreach(o2, key1, val1){
+					if(strcmp("product", key1) == 0){
+						std::string prod = json_object_get_string(val1);
+						
+						if(!prod.compare(product)){	
+							json_object_object_get_ex(o2, "versions", &o4);
+							
+							for(j = 0; j < json_object_array_length(o4); j++){
+								o5 = json_object_array_get_idx(o4, j);
+								
+								json_object_object_foreach(o5, key3, val3){	
+									if(strcmp("version", key3) == 0){ 			
+										if(!isEC){									
+											if(bios.compare(json_object_get_string(val3)) == 0){
+												biosver = std::atoi(key3);
+											}
+										}
+										else{
+											if(ec.compare(json_object_get_string(val3)) == 0){
+												ecver = std::atoi(key3);
+											}
+										}
+									}
+								}
+							}
+						}
+					}
 				}
-			}
-		}
-		
-		DEBUG_PRINT(o3);
-			
-		if(json_object_get_type(o3)){
-			struct json_object* o4; 
-				
-			DEBUG_PRINT("versions start");
-				
-			json_object_object_get_ex(o3, "versions", &o4);
-				
-			DEBUG_PRINT(json_object_get_type(o4));
-				
-			i = 0;
-			
-			DEBUG_PRINT("pre o5");
-			
-			json_object_object_foreach(o4, key3, val3){
-				struct json_object* o5;
-				
-				DEBUG_PRINT("o5");
-				
-				o5 = json_object_array_get_idx(val3, i++);
-				
-				DEBUG_PRINT(json_object_get_string(o5));
 			}
 		}
 	}
 	
+	DEBUG_PRINT(biosver);
+	DEBUG_PRINT(ecver);
+		
 	exit(1);
 	return 0;
 }
@@ -113,7 +114,7 @@ static int __get_bios_num()
 	int res = -1;
 	std::string path = getNamePath();
 		
-	path += "/.config/slbfup";
+	path += CONF_PATH;
 	mkdir(path.data(), S_IRWXU | S_IRWXG | S_IRWXO);
 
 	path += "/slbver.cnf";
