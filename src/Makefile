@@ -10,7 +10,7 @@ CC_FLAGS := -O2
 LIBS := -lcurl -larchive -lslimbook -ljson-c
 
 ifeq ($(DEBUG), 1)
-	CC_FLAGS := -DDEBUG -g3 -O0
+	CC_FLAGS := -DDEBUG -g
 
 endif
 

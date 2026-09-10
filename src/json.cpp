@@ -1,37 +1,30 @@
 #include "json.h"
 #include "cli.h"
+#include "debug.h"
 #include "dl.h"
 #include "util.h"
 
 #include <json.h>
 #include <json_visit.h>
+#include <unistd.h>
 
 #include <sys/stat.h>
 
 #include <cstring>
 
-static char* __curKeyC;
-static int __curKeyI;
+int biosver;
+int ecver;
 
-int ver;
-
-static int get_keyC(json_object* o, int flags, json_object* parent, const char* key, size_t* idx, void* userarg){
-	__curKeyC = (char*)key;
+static std::string getNamePath()
+{
+	return geteuid() == 1000 ? "/root/" : "/home/"+std::string(getenv("SUDO_USER"));
 	
-	return JSON_C_VISIT_RETURN_STOP;
 }
-
-static int get_keyI(json_object* o, int flags, json_object* parent, const char* key, size_t* idx, void* userarg){
-	__curKeyI = std::atoi(key);
-	
-	return JSON_C_VISIT_RETURN_STOP;
-}
-
 
 static int __get_latest_bios_no()
 {
 	json_object* o;
-	char* str = get_file_str(VER_PATH+std::string(slug2));
+	std::string str = get_file_str(VER_PATH+std::string(slug2));
 	size_t len;
 	size_t len2;
 	int i;
@@ -39,43 +32,44 @@ static int __get_latest_bios_no()
 	int no = -1;
 	int currentNo = -1;
 	
-	o = json_tokener_parse(str);
+	o = json_tokener_parse(str.data());
 	
-	len = json_object_array_length(o);
+	len = json_object_object_length(o);
 	
-	for(i = 0; i < len; i++){
-		char* key;
-		json_object* prod_entry;
-		json_object* bios_entry;
+	DEBUG_PRINT("JSON start");
+	
+	{
+		struct json_object* o2;
+		struct json_object* o3;
+		size_t len = json_object_object_length(o);
+		int i = 0;
 		
-		prod_entry = json_object_array_get_idx(o, i);
-		len2 = json_object_array_length(prod_entry);
+		DEBUG_PRINT("JSON LEN");
+		DEBUG_PRINT(len);
 		
-		json_c_visit(prod_entry, 0, get_keyC, NULL);
 		
-		key = __curKeyC;
-		
-		if(!strcmp(product, key))
-			continue;
-		
-		for(j = 0; j < len2; j++){
-			if(j == len2){
-				json_c_visit(prod_entry, 0, get_keyI, NULL);
-				break;
+		json_object_object_foreach(o, key, val){
+			DEBUG_PRINT(json_object_get_type(val));
+			
+			o2 = json_object_array_get_idx(val, i++);
+			
+			DEBUG_PRINT(json_object_get_string(o2));
+			
+			json_object_object_foreach(o2, key1, val1){
+				bool match = false;
+
+				match = strcmp("model", key1) == 0 && product.compare(json_object_get_string(val1)) ? true : false;
+				
+				if(match){
+					o3 = json_object_get(o2);
+				}
 			}
 			
-			bios_entry = json_object_array_get_idx(prod_entry, j);
-			
-			if(strcmp(bios, json_object_get_string(bios_entry))){
-				 json_c_visit(prod_entry, 0, get_keyC, NULL);
-			}
+			DEBUG_PRINT(json_object_get_string(o3));
 		}
-		
-		if(currentNo != -1)
-			break;
 	}
 	
-	return ver = __curKeyI;
+	return 0;
 }
 
 static int __get_bios_num()
@@ -83,9 +77,13 @@ static int __get_bios_num()
 	FILE* f;
 	std::size_t len;
 	int res = -1;
-	
-	mkdir("~/.config/slbfup/", S_IRWXU | S_IRWXG | S_IRWXO);
-	std::fopen("~/.config/slbfup/slbver.cnf", "a");
+	std::string path = getNamePath();
+		
+	path += "/.config/slbfup";
+	mkdir(path.data(), S_IRWXU | S_IRWXG | S_IRWXO);
+
+	path += "/slbver.cnf";
+	f = std::fopen(path.data(), "a");
 
 	
 	len = std::ftell(f);
@@ -102,15 +100,21 @@ static int __get_bios_num()
 	
 	std::fclose(f);
 	
-	return ver = res;
+	return biosver = res;
 }
 
 int qualified_for_update(){
 	int num = __get_bios_num();
 	
+	DEBUG_PRINT("fallback?");
+	DEBUG_PRINT(num);
+
 	//fallback to bios compare
 	if(num == -1)
 		num = __get_latest_bios_no();
+		
+	DEBUG_PRINT("definitive BIOS num");
+	DEBUG_PRINT(num);
 		
 	return num;
 }

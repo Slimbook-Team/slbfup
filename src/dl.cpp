@@ -11,41 +11,43 @@ char* slug = (char*)std::calloc(1, 6);
 char* slug2 = (char*)std::calloc(1,15);
 
 void download_bios(){
+	std::string tmp;
+	std::string curlURL;
 	CURL* curl = curl_easy_init();
 	CURLcode res;
-	char* url = (char*)std::calloc(1,30);
 	FILE* f;
-	char* tmp = (char*)std::calloc(1, 30);
 	int num;
 	int stat;
 	
-	if(url == NULL){
+	curlURL = datafile;
+		
+	if(curlURL.empty()){
 		std::cout << "Error downloading BIOS" << std::endl;
-		std::free(url);
-		std::free(tmp);
 		exit(1);		
 	}
 	
 	num = std::rand() % 10000;
-	std::strcat(tmp, "/tmp/");
+	tmp = "/tmp/";
+	
 	std::snprintf(slug, 6, "%d", num);
 	
-	std::strncat(tmp, slug, 6);
+	tmp += slug;
 
-	std::strcat(url, datafile);
-	std::strcat(url, product);
-	std::strcat(url, ".tar");
-	std::strcat(tmp, ".tar");
+	curlURL += product;
 	
-	DEBUG_PRINT(url);
+	curlURL += ".tar";
+	tmp = ".tar";
+	
+	DEBUG_PRINT(curlURL);
 	DEBUG_PRINT(tmp);
 	DEBUG_PRINT(num);
 	
 	if(curl){
-		f = fopen(tmp, "wb");
-		curl_easy_setopt(curl, CURLOPT_URL, url);
+		f = fopen(tmp.data(), "wb");
+		curl_easy_setopt(curl, CURLOPT_URL, curlURL.data());
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, f);
 		res = curl_easy_perform(curl);
+		
 		DEBUG_PRINT("RES");
 		DEBUG_PRINT(res);
 		fclose(f);
@@ -57,17 +59,15 @@ void download_bios(){
 		}
 	}
 	
-	stat = extract(tmp, slug);
+	stat = extract(tmp.data(), slug);
 	
 	if(stat)
 		DEBUG_PRINT("ERROR in extract");
-		
-	std::free(url);
 }
 
 void download_ver(){
-	char* tmp = (char*)std::calloc(1, 40);
-	char* curlURL = (char*)std::calloc(1, 40);
+	std::string tmp;
+	std::string curlURL;
 	CURL* curl = curl_easy_init();
 	CURLcode res;
 	FILE* f;
@@ -77,18 +77,19 @@ void download_ver(){
 
 	num = std::rand() % 10000;
 	
-	std::strcat(curlURL, datafile);
-	std::strcat(curlURL, "bios.json");
-	std::strcat(tmp, "/tmp/bios.json");
+	curlURL = datafile;
+	curlURL += "bios.json";
+	tmp = "/tmp/bios.json";
+	
 	std::snprintf(slug2, 7, "%d", num);
-	std::strcat(tmp, slug2);
+	tmp += slug2;
 	
 	DEBUG_PRINT(curlURL);
 	DEBUG_PRINT(tmp);
 	
 	if(curl){
-		f = fopen(tmp, "wb");
-		curl_easy_setopt(curl, CURLOPT_URL, curlURL);
+		f = fopen(tmp.data(), "wb");
+		curl_easy_setopt(curl, CURLOPT_URL, curlURL.data());
 		curl_easy_setopt(curl, CURLOPT_WRITEDATA, f);
 		res = curl_easy_perform(curl);
 		DEBUG_PRINT("RES");
@@ -101,7 +102,4 @@ void download_ver(){
 			exit(1);
 		}
 	}
-	
-	std::free(curlURL);
-	std::free(tmp);
 }

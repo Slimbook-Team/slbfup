@@ -1,12 +1,14 @@
 #ifndef CLI_H
 #define CLI_H
 
-extern char* product;
-extern char* bios;
-extern char* ec;
-extern char* datafile;
-extern char* devpath;
-extern char* devpart;
+#include <string>
+
+extern std::string product;
+extern std::string bios;
+extern std::string ec;
+extern std::string datafile;
+extern std::string devpath;
+extern std::string devpart;
 
 #endif
 

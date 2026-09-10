@@ -3,6 +3,6 @@
 
 #include <string>
 
-char* get_file_str(std::string path);
+std::string get_file_str(std::string path);
 
 #endif

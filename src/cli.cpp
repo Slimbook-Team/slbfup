@@ -13,12 +13,12 @@
 #include <ctime>
 
 
-char* product = (char*)slb_info_product_name();
-char* bios = (char*)slb_info_bios_version();
-char* ec = (char*)slb_info_ec_firmware_release();
-char* datafile;
-char* devpath;
-char* devpart;
+std::string product = slb_info_product_name();
+std::string bios = slb_info_bios_version();
+std::string ec = slb_info_ec_firmware_release();
+std::string datafile;
+std::string devpath;
+std::string devpart;
 
 void show_help()
 {
@@ -55,7 +55,7 @@ int main(int argc, char** argv)
 			cmdarg = argv[i+1];
 			
 			if(!cmdarg.empty()){
-				devpath = cmdarg.data();
+				devpath = cmdarg;
 			}
 		}
 		if(command.compare("datafile") == 0){
@@ -64,17 +64,21 @@ int main(int argc, char** argv)
 		
 	}
 	
-	if(devpath == NULL || devpart == NULL){
+	if(devpath.empty() || devpart.empty()){
 		DEBUG_PRINT("DEVPATH NULL!, probing");
-		devpath = getESPDev().data();
-		devpart = getESPPart().data();
-		DEBUG_PRINT(devpath);
+		devpath = getESPDev();
+		devpart = getESPPart();
 	}
 		
-	if(datafile == NULL)
+	if(datafile.empty())
 		DEBUG_PRINT("datafile NULL!");
 		
 	download_ver();
+	
+	if(qualified_for_update() == -1){
+		std::cout<<"Already on latest BIOS version: "<<bios<<std::endl;
+	}
+		
 	download_bios();
 	ret = create_entry();
 	

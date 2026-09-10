@@ -28,19 +28,17 @@ static int _write_extract(struct archive* in, struct archive* out)
 	}
 }
 
-#define CLEANUP(path, in, out, outdir, status) \
+#define CLEANUP(in, out, status) \
 	do{\
-	__extract_cleanup(path, in, out, outdir);\
+	__extract_cleanup(in, out);\
 	return status;\
-	}while(0);\
+	}while(0)\
 
-static void __extract_cleanup(char* path, struct archive* in, struct archive* out, char* outdir){
+static void __extract_cleanup(struct archive* in, struct archive* out){
 	archive_read_close(in);
 	archive_read_free(in);
 	archive_write_close(out);
 	archive_write_free(out);
-	std::free(path);
-	
 }
 
 int extract(char* path, char* slug)
@@ -49,7 +47,7 @@ int extract(char* path, char* slug)
 	struct archive* out = archive_write_disk_new();
 	struct archive_entry* entry;
 	int hdr;
-	char* outdir = (char*)std::calloc(1, 60);
+	std::string outdir;
 	
 	archive_write_disk_set_options(out, ARCHIVE_EXTRACT_TIME);
 	
@@ -58,7 +56,7 @@ int extract(char* path, char* slug)
 	
 	if(!path){
 		DEBUG_PRINT("path not provided..");
-		CLEANUP(path, in, out, outdir, EXTRACT_STATUS_ERR);
+		CLEANUP(in, out, EXTRACT_STATUS_ERR);
 	}
 	
 	hdr = archive_read_open_filename(in, path, 10240);
@@ -66,21 +64,31 @@ int extract(char* path, char* slug)
 	if(hdr != ARCHIVE_OK){
 		DEBUG_PRINT("err @ read..");
 		DEBUG_PRINT(archive_error_string(in));
-		CLEANUP(path, in, out, outdir, EXTRACT_STATUS_ERR);
+		CLEANUP(in, out, EXTRACT_STATUS_ERR);
 
 	}
 	while(1){
-		hdr = archive_read_next_header(in, &entry);	
+		const char* name;
 		
-		std::sprintf(outdir, "%s/%s/%s", "/tmp/", slug, archive_entry_pathname(entry));	
-		archive_entry_set_pathname(entry, outdir);
+		hdr = archive_read_next_header(in, &entry);	
+		name = archive_entry_pathname(entry);
+		
+		if(!name)
+			CLEANUP(in, out, EXTRACT_STATUS_ERR);
+		
+		outdir = "/tmp/";
+		outdir += slug;
+		outdir += "/";
+		outdir += name;
+		
+		archive_entry_set_pathname(entry, outdir.data());
 
 		if(hdr == ARCHIVE_EOF)
 			break;
 		if(hdr != ARCHIVE_OK){
 			DEBUG_PRINT("err @ read..");
 			DEBUG_PRINT(archive_error_string(in));
-			CLEANUP(path, in, out, outdir, EXTRACT_STATUS_ERR);
+			CLEANUP(in, out, EXTRACT_STATUS_ERR);
 		}
 		
 		hdr = archive_write_header(out, entry);
@@ -91,7 +99,7 @@ int extract(char* path, char* slug)
 			if(hdr !=  ARCHIVE_OK){
 				DEBUG_PRINT("err @ extract..");
 				DEBUG_PRINT(archive_error_string(in));
-				CLEANUP(path, in, out, outdir, EXTRACT_STATUS_ERR);
+				CLEANUP(in, out, EXTRACT_STATUS_ERR);
 			}
 			
 			hdr = archive_write_finish_entry(out);
@@ -99,11 +107,11 @@ int extract(char* path, char* slug)
 			if(hdr != ARCHIVE_OK){
 				DEBUG_PRINT("err @ extract write..");
 					DEBUG_PRINT(archive_error_string(in));
-				CLEANUP(path, in, out, outdir, EXTRACT_STATUS_ERR);
+				CLEANUP(in, out, EXTRACT_STATUS_ERR);
 			}
 		}
 		
 	}
 	
-	CLEANUP(path, in, out, outdir, ARCHIVE_OK);
+	CLEANUP(in, out, ARCHIVE_OK);
 }
