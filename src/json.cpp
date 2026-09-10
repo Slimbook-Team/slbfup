@@ -21,7 +21,7 @@ static std::string getNamePath()
 	
 }
 
-static int __get_latest_bios_no()
+static int __populate_bios_no(bool fallback)
 {
 	json_object* o;
 	std::string str = get_file_str(VER_PATH+std::string(slug2));
@@ -57,18 +57,52 @@ static int __get_latest_bios_no()
 			
 			json_object_object_foreach(o2, key1, val1){
 				bool match = false;
-
-				match = strcmp("model", key1) == 0 && product.compare(json_object_get_string(val1)) ? true : false;
+				
+				DEBUG_PRINT(key1);
+				DEBUG_PRINT(json_object_get_string(val1));
+				DEBUG_PRINT(product);
+				
+				DEBUG_PRINT("compare");
+				DEBUG_PRINT(product.compare(json_object_get_string(val1)));
+				
+				match = strcmp("product", key1) == 0 && product.compare(json_object_get_string(val1)) == 0 ? true : false;
+				
+				DEBUG_PRINT(match);
 				
 				if(match){
 					o3 = json_object_get(o2);
 				}
 			}
+		}
+		
+		DEBUG_PRINT(o3);
 			
-			DEBUG_PRINT(json_object_get_string(o3));
+		if(json_object_get_type(o3)){
+			struct json_object* o4; 
+				
+			DEBUG_PRINT("versions start");
+				
+			json_object_object_get_ex(o3, "versions", &o4);
+				
+			DEBUG_PRINT(json_object_get_type(o4));
+				
+			i = 0;
+			
+			DEBUG_PRINT("pre o5");
+			
+			json_object_object_foreach(o4, key3, val3){
+				struct json_object* o5;
+				
+				DEBUG_PRINT("o5");
+				
+				o5 = json_object_array_get_idx(val3, i++);
+				
+				DEBUG_PRINT(json_object_get_string(o5));
+			}
 		}
 	}
 	
+	exit(1);
 	return 0;
 }
 
@@ -104,17 +138,13 @@ static int __get_bios_num()
 }
 
 int qualified_for_update(){
-	int num = __get_bios_num();
+	int num = __get_bios_num();	
 	
-	DEBUG_PRINT("fallback?");
-	DEBUG_PRINT(num);
-
-	//fallback to bios compare
-	if(num == -1)
-		num = __get_latest_bios_no();
-		
-	DEBUG_PRINT("definitive BIOS num");
-	DEBUG_PRINT(num);
+	if(num == -1){
+		__populate_bios_no(true);
+	}
+	
+	//__populate_bios_no(false);
 		
 	return num;
 }
