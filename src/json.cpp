@@ -14,13 +14,10 @@
 
 int biosver;
 int ecver;
+int lastbiosver;
+int lastecver;
 
 #define CONF_PATH "/.config/slbfup"
-
-typedef enum {
-	JSON_FIRMWARE_TYPE_BIOS,
-	JSON_FIRMWARE_TYPE_EC,
-}__JSON_firmware_type;
 
 static std::string getNamePath()
 {
@@ -40,8 +37,11 @@ static void __write_to_conf(int type)
 	
 }
 
-static int __populate_bios_no(bool fallback)
+static int __populate_bios_no()
 {
+	static int lastBIOSId;
+	static int lastECId;
+		
 	struct json_object* o;
 	std::string str = get_file_str(VER_PATH+std::string(slug2));
 	size_t len;
@@ -89,10 +89,16 @@ static int __populate_bios_no(bool fallback)
 											if(bios.compare(json_object_get_string(val3)) == 0){
 												biosver = id;
 											}
+											if(lastBIOSId < id){
+												lastBIOSId = id;
+											}
 										}
 										else{
 											if(ec.compare(json_object_get_string(val3)) == 0){
 												ecver = id;
+											}
+											if(lastECId < id){
+												lastECId = id;
 											}
 										}
 									}
@@ -103,13 +109,9 @@ static int __populate_bios_no(bool fallback)
 				}
 			}
 		}
-	}
-	
-	DEBUG_PRINT(biosver);
-	DEBUG_PRINT(ecver);
-		
-	exit(1);
-	return 0;
+	}	
+
+	return lastBIOSId > biosver || lastECId > ecver ? 1 : 0;
 }
 
 static int __get_bios_num()
@@ -140,17 +142,11 @@ static int __get_bios_num()
 	
 	std::fclose(f);
 	
-	return biosver = res;
+	
 }
 
 int qualified_for_update(){
-	int num = __get_bios_num();	
+	int res = __populate_bios_no();
 	
-	if(num == -1){
-		__populate_bios_no(true);
-	}
-	
-	//__populate_bios_no(false);
-		
-	return num;
+	return 0;
 }
