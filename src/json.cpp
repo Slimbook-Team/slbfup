@@ -53,6 +53,8 @@ static int __populate_bios_no(bool fallback)
 	DEBUG_PRINT("JSON start");
 	
 	{
+		static int id;
+	
 		struct json_object* o2;
 		struct json_object* o3;
 		struct json_object* o4;
@@ -78,16 +80,19 @@ static int __populate_bios_no(bool fallback)
 							for(j = 0; j < json_object_array_length(o4); j++){
 								o5 = json_object_array_get_idx(o4, j);
 								
-								json_object_object_foreach(o5, key3, val3){	
+								json_object_object_foreach(o5, key3, val3){							
+									if(strcmp("id", key3) == 0){
+										id = json_object_get_int(val3);
+									}
 									if(strcmp("version", key3) == 0){ 			
 										if(!isEC){									
 											if(bios.compare(json_object_get_string(val3)) == 0){
-												biosver = std::atoi(key3);
+												biosver = id;
 											}
 										}
 										else{
 											if(ec.compare(json_object_get_string(val3)) == 0){
-												ecver = std::atoi(key3);
+												ecver = id;
 											}
 										}
 									}
