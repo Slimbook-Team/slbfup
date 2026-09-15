@@ -23,9 +23,10 @@ compile:
 	@$(CC) $(CC_LIB) $(CC_FLAGS) $(SRC_FILES) $(LIBS_HEADERS) -o $(OUT) $(LIBS)
 
 clean:
-	@rm $(OUT)
+	@rm -rf $(OUT)
 	
 install: compile
+	install -d $(DESTDIR)/usr/sbin/
 	install -m 755 $(OUT) $(DESTDIR)/usr/sbin/
 
 strip:
