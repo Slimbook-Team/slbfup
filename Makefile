@@ -1,6 +1,3 @@
-OUT_SRC = fup
-OUT_EFI = main
-
 all: compile
 
 compile:
@@ -8,7 +5,12 @@ compile:
 	make -C efiSETNVRAMBoot
 
 clean:
-	rm src/$(OUT_SRC)
-	rm efiSETNVRAMBoot/$(OUT_EFI)*
+	make -C src
+	make -C efiSETNVRAMBoot
+
+install: compile
+	make -C src
+	make -C efiSETNVRAMBoot
+
 
 .PHONY: all

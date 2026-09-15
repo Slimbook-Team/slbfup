@@ -61,4 +61,8 @@ compile:
 clean:
 	@rm $(OUT).o $(OUT).so $(OUT).efi
 
+install: compile
+	install -d $(DESTDIR)/usr/share/slbfup/
+	install -m 755 $(OUT).efi $(DESTDIR)/usr/share/slbfup/
+
 .PHONY := all

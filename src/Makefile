@@ -1,4 +1,4 @@
-OUT := fup
+OUT := slbfup
 
 CC := g++$(SRC_FILES)
 
@@ -25,6 +25,9 @@ compile:
 clean:
 	@rm $(OUT)
 	
+install: compile
+	install -m 755 $(OUT) $(DESTDIR)/usr/sbin/
+
 strip:
 	@echo "Stripping"
 	@strip --strip-unneeded $(OUT)
