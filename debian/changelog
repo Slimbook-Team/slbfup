@@ -1,4 +1,4 @@
-slbfup (1.0.0) debian/resolute; urgency=medium
+slbfup (1.0.0) resolute; urgency=medium
 
   * Initial release.
 
