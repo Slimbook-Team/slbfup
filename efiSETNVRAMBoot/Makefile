@@ -59,7 +59,7 @@ compile:
 	@$(OBJCOPY) $(OBJCOPY_FLAGS) $(OUT).so $(OUT).efi
 
 clean:
-	@rm $(OUT).o $(OUT).so $(OUT).efi
+	@rm -rf $(OUT).o $(OUT).so $(OUT).efi
 
 install: compile
 	install -d $(DESTDIR)/usr/share/slbfup/
