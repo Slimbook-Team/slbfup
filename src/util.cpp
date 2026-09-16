@@ -9,6 +9,7 @@ std::string get_file_str(std::string path)
 	std::string ret;
 	FILE* f;
 	size_t size;
+	int dummy;
 
 	if(path.empty())
 		return NULL;
@@ -26,7 +27,7 @@ std::string get_file_str(std::string path)
 		DEBUG_PRINT("FILE SIZE");
 		DEBUG_PRINT(size);
 	
-		std::fread(buf.data(), sizeof(char), buf.size(), f);
+		dummy = std::fread(buf.data(), sizeof(char), buf.size(), f);
 	
 		ret = std::string(buf.begin(), buf.end());
 	}

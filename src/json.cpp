@@ -17,27 +17,7 @@ int ecver;
 int lastbiosver;
 int lastecver;
 
-#define CONF_PATH "/.config/slbfup"
-
-static std::string getNamePath()
-{
-	return geteuid() == 1000 ? "/root/" : "/home/"+std::string(getenv("SUDO_USER"));
-	
-}
-
-static void __write_to_conf(int type)
-{
-	FILE* f;
-	std::string path = getNamePath();	
-	path += CONF_PATH;	
-	path += "/slbver.cnf";
-	
-	f = std::fopen(path.data(), "r+");
-	
-	
-}
-
-static int __populate_bios_no()
+static int __get_bios_no()
 {
 	static int lastBIOSId;
 	static int lastECId;
@@ -110,43 +90,15 @@ static int __populate_bios_no()
 			}
 		}
 	}	
+	
+	DEBUG_PRINT(biosver);
+	DEBUG_PRINT(ecver);
+	DEBUG_PRINT(lastBIOSId);
+	DEBUG_PRINT(lastECId);
 
 	return lastBIOSId > biosver || lastECId > ecver ? 1 : 0;
 }
 
-static int __get_bios_num()
-{
-	FILE* f;
-	std::size_t len;
-	int res = -1;
-	std::string path = getNamePath();
-		
-	path += CONF_PATH;
-	mkdir(path.data(), S_IRWXU | S_IRWXG | S_IRWXO);
-
-	path += "/slbver.cnf";
-	f = std::fopen(path.data(), "a");
-
-	
-	len = std::ftell(f);
-	
-	if(!len)
-		return res;
-		
-	std::fseek(f,0, 0);
-
-	res = std::fgetc(f);
-	
-	if(res != EOF)
-		res = res - '0';
-	
-	std::fclose(f);
-	
-	
-}
-
 int qualified_for_update(){
-	int res = __populate_bios_no();
-	
-	return 0;
+	return __get_bios_no();
 }

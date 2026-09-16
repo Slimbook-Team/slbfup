@@ -25,6 +25,7 @@ void show_help()
 	std::cout<<"Slimbook Firmware Updater"<<std::endl;
 	std::cout<<"Usage: slbfup ..."<<std::endl;
 	std::cout<<"Commands:"<<std::endl;
+	std::cout<<"force: forces update, by default it prevents updating if you are already up to date"<<std::endl;
 	std::cout<<"device: specifies the device path, by default it probes for mounts to find the device"<<std::endl;
 	#ifdef DEBUG
 	std::cout<<"datafile: overrides datafile (internal tests, uses file:// instead of https://)"<<std::endl;
@@ -37,17 +38,17 @@ int main(int argc, char** argv)
 	std::string cmdarg;
 	int i;
 	int ret;
+	bool force = false;
 	
 	std::cout<<"BIOS: "<<bios<<std::endl;
 	std::cout<<"EC: "<<ec<<std::endl;
 	
 	std::srand(std::time({}));
-
+	
 	if(argc < 2){
 		show_help();
 		return 0;
 	}
-		
 	for(i = 0; i < argc; i++){
 		command = argv[i];
 
@@ -61,22 +62,27 @@ int main(int argc, char** argv)
 		if(command.compare("datafile") == 0){
 			datafile = argv[i+1];
 		}
+		if(command.compare("force") == 0){
+			force = true;
+		}
 		
 	}
-	
+	if(force){
+		DEBUG_PRINT("Forced update..");
+	}
 	if(devpath.empty() || devpart.empty()){
 		DEBUG_PRINT("DEVPATH NULL!, probing");
 		devpath = getESPDev();
 		devpart = getESPPart();
 	}
-		
 	if(datafile.empty())
 		DEBUG_PRINT("datafile NULL!");
 		
 	download_ver();
 	
-	if(qualified_for_update() == -1){
-		std::cout<<"Already on latest BIOS version: "<<bios<<std::endl;
+	if(!qualified_for_update() && !force){
+		std::cout<<"No updates needed"<<std::endl;
+		return 0;
 	}
 		
 	download_bios();

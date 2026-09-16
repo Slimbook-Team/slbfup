@@ -123,12 +123,12 @@ int create_entry()
 	
 	DEBUG_PRINT("PRECMD");
 	
-	ret = run_cmd("efibootmgr", v);
+	ret = run_cmd("/usr/bin/efibootmgr", v);
 	
 	DEBUG_PRINT("EFIBOOTMGR add entry exit code");
 	DEBUG_PRINT(ret);
 	
-	__set_boot_next();
+	//__set_boot_next();
 	
 	return ret;
 }

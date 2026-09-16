@@ -12,31 +12,20 @@
 #include <string>
 #include <vector>
 
-static inline void __norm_args(std::string cmd, std::vector<std::string>args, char** argv)
-{
-	int i = 1;
-	int stat;
+#define SETUID(x) do{\
+		int stat = setuid(0);\
+		\
+		if(stat == -1){\
+		DEBUG_PRINT("root set failed:");\
+		DEBUG_PRINT(errno);\
+		}\
+	}while(0)
+
+static void __printCmd(char** argv){
+	int i = 0;
 	
-	argv[0] = (char*)cmd.data();
-		
-	for(; i <= args.size();i++){
-		argv[i] = (char*)args[i-1].data();
-	}
-	
-	argv[i] = NULL;
-	
-	DEBUG_PRINT("ARGS:");
-	
-	for(i = 0; i < args.size()-1;i++){
-		DEBUG_PRINT(argv[i]);
-	}
-	
-	DEBUG_PRINT("POST ARGS");
-		
-	stat = setuid(0);
-	if(stat == -1){
-		DEBUG_PRINT("root set failed:");
-		DEBUG_PRINT(errno);
+	while(argv[i] != NULL){
+		DEBUG_PRINT(argv[i++]);
 	}
 }
 
@@ -47,28 +36,30 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	
 	if(pid == 0)
 	{
-		int fd = open("/dev/null", O_WRONLY);
-		int old_fd = dup(1);
 		char* argv[11] = {};
 		int i;
 		
 		DEBUG_PRINT(cmd);
 		
-		__norm_args(cmd, args, argv);
+		for(i = 0; i < args.size(); i++){
+			argv[i] = (char*)args[i].data();
+		}
+	
+		argv[i] = NULL;
+		argv[0] = (char*)cmd.data();
+		
+		SETUID();
 		
 		DEBUG_PRINT("args normed");
 		
-		//dup2(fd, 1);
+		__printCmd(argv);
 		
-		stat = execvp(argv[0], argv);
+		stat = execv(argv[0], argv);
 		
 		DEBUG_PRINT("POST EXEC");
 		std::perror("EFIBOOTMGR");
 		
 		DEBUG_PRINT(stat);
-		
-		//dup2(old_fd, 1);
-		//close(fd);
 		
 		if(stat < 0)
 			exit(stat);	

@@ -4,7 +4,7 @@
 #include <iostream>
 
 #ifdef DEBUG
-#define DEBUG_PRINT(x) std::cout<<__FILE__<<":"<<__LINE__<<":"<<(x)<<std::endl
+#define DEBUG_PRINT(x) std::cout<<"  DEBUG  "<<__FILE__<<":"<<__LINE__<<":"<<(x)<<std::endl
 #else
 #define DEBUG_PRINT(x)
 #endif
