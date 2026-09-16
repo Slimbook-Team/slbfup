@@ -13,6 +13,7 @@
 
 #define efi_entry_name "BAU"
 #define SLB_FOLDER_EFI "SLBFUP"
+#define efi_entry_num "CAFE"
 
 static void __set_boot_next(void);
 
@@ -66,6 +67,22 @@ static void __setInfoDir(std::filesystem::path* upd, enum _ENTRY_PATH* type, std
 	std::filesystem::create_directory(*upd);
 }
 
+static int __probe_entry(){
+	int ret;
+	std::vector<std::string> v = {"-c", "-b", efi_entry_num};
+	
+	ret = run_cmd("/usr/bin/efibootmgr", v);
+	
+	if(ret){
+		v.erase(v.begin());
+		v.erase(v.begin());
+		v.insert(v.begin(), "-B");
+		run_cmd("/usr/bin/efibootmgr", v);
+	}
+	
+	return ret;
+}
+
 int create_entry()
 {
 	std::filesystem::path boot = std::filesystem::path("/boot/efi");
@@ -74,8 +91,11 @@ int create_entry()
 	std::string entry_name;
 	std::string path;
 	enum _ENTRY_PATH type;
-	std::vector<std::string> v = {"-c", "-L", "BAU", "-l"};
+	std::vector<std::string> v = {"-c", "-L", "BAU", "-b", efi_entry_num, "-l"};
 	int ret;
+	
+	if(__probe_entry())
+		DEBUG_PRINT("Entry already exists, deleting..");
 	
 	entry_name = product;
 	entry_name += bios;
@@ -128,78 +148,18 @@ int create_entry()
 	DEBUG_PRINT("EFIBOOTMGR add entry exit code");
 	DEBUG_PRINT(ret);
 	
-	//__set_boot_next();
+	__set_boot_next();
 	
 	return ret;
 }
 
 static void __set_boot_next(){
-	std::smatch m;
-	char* buf;
-	int len;
 	int ret;
-	int dummy;
-	std::string entry_num = ".*";
-	std::string buf2;
-	int i;
-	FILE* p;
 	
-	entry_num += std::string(efi_entry_name);
-	entry_num += ".*\n?";
+	std::vector<std::string> v = {"-n", efi_entry_num};
 	
-	{
-		std::regex entry(entry_num);
+	ret = run_cmd("/usr/bin/efibootmgr", v);	
 	
-		p = run_cmd2("efibootmgr");
-		
-		DEBUG_PRINT(p);
-		
-		return;
-		
-		if(p){
-			std::fseek(p, 0, SEEK_END);
-			len = std::ftell(p);
-		
-			std::fseek(p, 0, SEEK_SET);
-		
-			buf = (char*)calloc(1, len);
-			
-			DEBUG_PRINT("len");
-			DEBUG_PRINT(len);
-			
-			for(i = 0; i < len; i++){
-				DEBUG_PRINT(buf[i]);
-			}
-			
-		
-			if(buf){
-				dummy = std::fread(buf, 1, len, p);
-			}
-			
-			buf2 = std::string(buf);
-		}
-		
-		pclose(p);
-	
-		if(std::regex_search(buf2, m, entry)){
-			std::regex num("^(.+)*");
-			
-			DEBUG_PRINT(m[0]);
-		
-			if(std::regex_search(buf2, m, entry)){
-				std::vector<std::string> v = {"-n", m[0]};
-				int i;
-				
-				ret = run_cmd("/usr/bin/efibootmgr", v);
-				
-				if(ret){
-					DEBUG_PRINT("EFIBOOTMGR set next boot exit code");
-					DEBUG_PRINT(ret);
-				}
-				
-			}
-		}
-	}
-	
-	std::free(buf);
+	DEBUG_PRINT("EFIBOOTMGR bootnext exit code");
+	DEBUG_PRINT(ret);
 }

@@ -12,10 +12,10 @@
 
 #include <cstring>
 
-int biosver;
-int ecver;
-int lastbiosver;
-int lastecver;
+static int biosver;
+static int ecver;
+static int lastbiosver;
+static int lastecver;
 
 static int __get_bios_no()
 {

@@ -36,16 +36,16 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 	
 	if(pid == 0)
 	{
-		char* argv[11] = {};
+		char* argv[14] = {};
 		int i;
 		
 		DEBUG_PRINT(cmd);
 		
 		for(i = 0; i < args.size(); i++){
-			argv[i] = (char*)args[i].data();
+			argv[i+1] = (char*)args[i].data();
 		}
-	
-		argv[i] = NULL;
+		
+		
 		argv[0] = (char*)cmd.data();
 		
 		SETUID();
@@ -73,41 +73,5 @@ int run_cmd(std::string cmd, std::vector<std::string>args)
 			return WEXITSTATUS(stat);
 			
 		return 1;
-	}
-}
-
-FILE* run_cmd2(std::string cmd){
-	int fds[2];
-	pid_t pid;
-	char* _cmd[] = {cmd.data(), 0};
-	int dummy;
-	int stat;
-	
-	dummy = pipe(fds);
-	std::perror("CMD PIPE");
-	
-	pid = fork();
-	
-	if(pid == 0){
-		close(fds[1]);
-		std::perror("CMD CLOSE");
-		dup2(fds[0], 1);
-		std::perror("CMD DUP");
-		
-		stat = execvp(_cmd[0], &_cmd[0]);
-		
-		std::perror("EFIBOOTMGR STANDALONE");
-		
-		DEBUG_PRINT(stat);
-		
-		exit(1);
-	}
-	else{
-		int cpid = waitpid(pid, &stat, 0);
-		
-		if(cpid > 0 and WIFEXITED(stat))
-			return fdopen(fds[1], "a");
-			
-		return NULL;
 	}
 }
