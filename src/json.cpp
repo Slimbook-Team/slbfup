@@ -12,15 +12,17 @@
 
 #include <cstring>
 
-static int biosver;
-static int ecver;
-static int lastbiosver;
-static int lastecver;
+std::string biosSTR;
+std::string ecSTR;
 
 static int __get_bios_no()
 {
-	static int lastBIOSId;
-	static int lastECId;
+	static int lastBIOSId = 0;
+	static int lastECId = 0;
+	static int biosver;
+	static int ecver;	
+	static int lastbiosver;
+	static int lastecver;
 		
 	struct json_object* o;
 	std::string str = get_file_str(VER_PATH+std::string(slug2));
@@ -33,7 +35,7 @@ static int __get_bios_no()
 	DEBUG_PRINT("JSON start");
 	
 	{
-		static int id;
+		static int id = -1;
 	
 		struct json_object* o2;
 		struct json_object* o3;
@@ -67,6 +69,7 @@ static int __get_bios_no()
 									if(strcmp("version", key3) == 0){ 			
 										if(!isEC){									
 											if(bios.compare(json_object_get_string(val3)) == 0){
+												biosSTR = json_object_get_string(val3);
 												biosver = id;
 											}
 											if(lastBIOSId < id){
@@ -75,6 +78,7 @@ static int __get_bios_no()
 										}
 										else{
 											if(ec.compare(json_object_get_string(val3)) == 0){
+												ecSTR = json_object_get_string(val3);
 												ecver = id;
 											}
 											if(lastECId < id){
@@ -90,11 +94,6 @@ static int __get_bios_no()
 			}
 		}
 	}	
-	
-	DEBUG_PRINT(biosver);
-	DEBUG_PRINT(ecver);
-	DEBUG_PRINT(lastBIOSId);
-	DEBUG_PRINT(lastECId);
 
 	return lastBIOSId > biosver || lastECId > ecver ? 1 : 0;
 }

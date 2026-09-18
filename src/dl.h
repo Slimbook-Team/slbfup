@@ -1,8 +1,10 @@
 #ifndef DL_H
 #define DL_H
 
-void download_bios(void);
-void download_ver(void);
+#include <string>
+
+void download_bios(std::string datafile);
+void download_ver(std::string datafile);
 
 extern char* slug;
 extern char* slug2;

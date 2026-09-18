@@ -75,7 +75,6 @@ static int __probe_entry(){
 	
 	if(ret){
 		v.erase(v.begin());
-		v.erase(v.begin());
 		v.insert(v.begin(), "-B");
 		run_cmd("/usr/bin/efibootmgr", v);
 	}

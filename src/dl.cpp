@@ -10,7 +10,7 @@
 char* slug = (char*)std::calloc(1, 6);
 char* slug2 = (char*)std::calloc(1,15);
 
-void download_bios(){
+void download_bios(std::string datafile){
 	std::string tmp;
 	std::string curlURL;
 	CURL* curl = curl_easy_init();
@@ -65,7 +65,7 @@ void download_bios(){
 		DEBUG_PRINT("ERROR in extract");
 }
 
-void download_ver(){
+void download_ver(std::string datafile){
 	std::string tmp;
 	std::string curlURL;
 	CURL* curl = curl_easy_init();

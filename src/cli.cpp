@@ -12,11 +12,11 @@
 #include <cstring>
 #include <ctime>
 
+#define REPO_URL "https://raw.githubusercontent.com/Slimbook-Team/slbfup/refs/heads/main/data/"
 
 std::string product = slb_info_product_name();
 std::string bios = slb_info_bios_version();
 std::string ec = slb_info_ec_firmware_release();
-std::string datafile;
 std::string devpath;
 std::string devpart;
 
@@ -36,6 +36,7 @@ int main(int argc, char** argv)
 {
 	std::string command;
 	std::string cmdarg;
+	std::string datafile;
 	int i;
 	int ret;
 	bool force = false;
@@ -61,6 +62,7 @@ int main(int argc, char** argv)
 		}
 		if(command.compare("datafile") == 0){
 			datafile = argv[i+1];
+			DEBUG_PRINT("Using user provided datafile");
 		}
 		if(command.compare("force") == 0){
 			force = true;
@@ -75,17 +77,18 @@ int main(int argc, char** argv)
 		devpath = getESPDev();
 		devpart = getESPPart();
 	}
-	if(datafile.empty())
-		DEBUG_PRINT("datafile NULL!");
-		
-	download_ver();
+	if(datafile.empty()) {
+		datafile = REPO_URL;
+	}	
+	
+	download_ver(datafile);
 	
 	if(!qualified_for_update() && !force){
 		std::cout<<"No updates needed"<<std::endl;
 		return 0;
 	}
 		
-	download_bios();
+	download_bios(datafile);
 	ret = create_entry();
 	
 	if(ret){
