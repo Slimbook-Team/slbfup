@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Slimbook. <dev@slimbook.com>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "slbfup.h"
 #include "file.h"
 #include "cli.h"
