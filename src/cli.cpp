@@ -1,3 +1,4 @@
+#include "slbfup.h"
 #include "cli.h"
 #include "debug.h"
 #include "dev.h"
@@ -13,12 +14,6 @@
 #include <ctime>
 
 #define REPO_URL "https://raw.githubusercontent.com/Slimbook-Team/slbfup/refs/heads/main/data/"
-
-std::string product = slb_info_product_name();
-std::string bios = slb_info_bios_version();
-std::string ec = slb_info_ec_firmware_release();
-std::string devpath;
-std::string devpart;
 
 void show_help()
 {
@@ -37,53 +32,62 @@ int main(int argc, char** argv)
 	std::string command;
 	std::string cmdarg;
 	std::string datafile;
-	int i;
+
+	slbfup::product = slb_info_product_name();
+	slbfup::bios = slb_info_bios_version();
+	slbfup::ec = slb_info_ec_firmware_release();
+
 	int ret;
 	bool force = false;
 	
-	std::cout<<"BIOS: "<<bios<<std::endl;
-	std::cout<<"EC: "<<ec<<std::endl;
+	std::cout<<"BIOS: "<<slbfup::bios<<std::endl;
+	std::cout<<"EC: "<<slbfup::ec<<std::endl;
 	
 	std::srand(std::time({}));
 	
-	if(argc < 2){
+	if (argc < 2) {
 		show_help();
 		return 0;
 	}
-	for(i = 0; i < argc; i++){
+
+	for (int i = 0; i < argc; i++) {
 		command = argv[i];
 
-		if(command.compare("device") == 0){
+		if (command.compare("device") == 0) {
 			cmdarg = argv[i+1];
 			
-			if(!cmdarg.empty()){
-				devpath = cmdarg;
+			if (!cmdarg.empty()) {
+				slbfup::devpath = cmdarg;
 			}
 		}
-		if(command.compare("datafile") == 0){
+
+		if (command.compare("datafile") == 0) {
 			datafile = argv[i+1];
 			DEBUG_PRINT("Using user provided datafile");
 		}
-		if(command.compare("force") == 0){
+
+		if (command.compare("force") == 0) {
 			force = true;
 		}
 		
 	}
-	if(force){
+	if (force) {
 		DEBUG_PRINT("Forced update..");
 	}
-	if(devpath.empty() || devpart.empty()){
+
+	if (slbfup::devpath.empty() || slbfup::devpart.empty()) {
 		DEBUG_PRINT("DEVPATH NULL!, probing");
-		devpath = getESPDev();
-		devpart = getESPPart();
+		slbfup::devpath = getESPDev();
+		slbfup::devpart = getESPPart();
 	}
-	if(datafile.empty()) {
+
+	if (datafile.empty()) {
 		datafile = REPO_URL;
 	}	
 	
 	download_ver(datafile);
 	
-	if(!qualified_for_update() && !force){
+	if (!qualified_for_update() && !force) {
 		std::cout<<"No updates needed"<<std::endl;
 		return 0;
 	}
@@ -91,7 +95,7 @@ int main(int argc, char** argv)
 	download_bios(datafile);
 	ret = create_entry();
 	
-	if(ret){
+	if (ret) {
 		DEBUG_PRINT("efibootmgr did not exit with 0");
 		DEBUG_PRINT(ret);
 	}

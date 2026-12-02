@@ -1,3 +1,4 @@
+#include "slbfup.h"
 #include "json.h"
 #include "cli.h"
 #include "debug.h"
@@ -56,7 +57,7 @@ static int __get_bios_no()
 					if(strcmp("product", key1) == 0){
 						std::string prod = json_object_get_string(val1);
 						
-						if(!prod.compare(product)){	
+						if(!prod.compare(slbfup::product)){
 							json_object_object_get_ex(o2, "versions", &o4);
 							
 							for(j = 0; j < json_object_array_length(o4); j++){
@@ -68,7 +69,7 @@ static int __get_bios_no()
 									}
 									if(strcmp("version", key3) == 0){ 			
 										if(!isEC){									
-											if(bios.compare(json_object_get_string(val3)) == 0){
+											if(slbfup::bios.compare(json_object_get_string(val3)) == 0){
 												biosSTR = json_object_get_string(val3);
 												biosver = id;
 											}
@@ -77,7 +78,7 @@ static int __get_bios_no()
 											}
 										}
 										else{
-											if(ec.compare(json_object_get_string(val3)) == 0){
+											if(slbfup::ec.compare(json_object_get_string(val3)) == 0){
 												ecSTR = json_object_get_string(val3);
 												ecver = id;
 											}

@@ -1,5 +1,5 @@
-#ifndef FILE_H
-#define FILE_H
+#ifndef SLBFUP_FILE_H
+#define SLBFUP_FILE_H
 
 extern int create_entry(void);
 

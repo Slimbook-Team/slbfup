@@ -1,3 +1,4 @@
+#include "slbfup.h"
 #include "dl.h"
 #include "cli.h"
 #include "comp.h"
@@ -33,7 +34,7 @@ void download_bios(std::string datafile){
 	
 	tmp += slug;
 
-	curlURL += product;
+	curlURL += slbfup::product;
 	
 	curlURL += ".tar";
 	tmp = ".tar";

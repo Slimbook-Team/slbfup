@@ -1,3 +1,4 @@
+#include "slbfup.h"
 #include "file.h"
 #include "cli.h"
 #include "cmd.h"
@@ -30,7 +31,7 @@ void copy_data(enum _ENTRY_PATH type, std::string dir)
 
 	fullpath += slug;
 	fullpath += "/";
-	fullpath += product;
+	fullpath += slbfup::product;
 
 	DEBUG_PRINT(fullpath);
 	
@@ -96,9 +97,9 @@ int create_entry()
 	if(__probe_entry())
 		DEBUG_PRINT("Entry already exists, deleting..");
 	
-	entry_name = product;
-	entry_name += bios;
-	entry_name += ec;
+	entry_name = slbfup::product;
+	entry_name += slbfup::bios;
+	entry_name += slbfup::ec;
 	entry_name += std::to_string(std::rand());
 	
 	DEBUG_PRINT(entry_name);
@@ -129,16 +130,16 @@ int create_entry()
 	v.push_back(path);
 
 	DEBUG_PRINT("DEVICE");
-	DEBUG_PRINT(devpath);
+	DEBUG_PRINT(slbfup::devpath);
 	
 	v.push_back("-d");
-	v.push_back(devpath);
+	v.push_back(slbfup::devpath);
 	
 	v.push_back("-p");
-	v.push_back(devpart);
+	v.push_back(slbfup::devpart);
 	
 	DEBUG_PRINT("PART");
-	DEBUG_PRINT(devpart);
+	DEBUG_PRINT(slbfup::devpart);
 	
 	DEBUG_PRINT("PRECMD");
 	

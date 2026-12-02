@@ -1,4 +1,4 @@
-OUT := SlbFwUp_helper
+OUT := slbfup-efi-helper
 
 CC := gcc
 LD := ld

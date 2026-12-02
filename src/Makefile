@@ -2,9 +2,9 @@ OUT := slbfup
 
 CC := g++$(SRC_FILES)
 
-SRC_FILES := cli.cpp cmd.cpp comp.cpp dl.cpp file.cpp dev.cpp json.cpp util.cpp
+SRC_FILES := cli.cpp cmd.cpp comp.cpp dl.cpp file.cpp dev.cpp json.cpp util.cpp slbfup.cpp
 
-DEBUG :=
+DEBUG := 1
 
 CC_FLAGS := -O2
 LIBS := -lcurl -larchive -lslimbook -ljson-c
